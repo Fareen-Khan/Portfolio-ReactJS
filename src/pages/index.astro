@@ -1,0 +1,48 @@
+---
+import { getCollection, render } from "astro:content";
+import Base from "@/layouts/Base.astro";
+import { profile } from "@/data/profile";
+import { formatDateRange } from "@/lib/format";
+
+const work = (await getCollection("work")).sort(
+  (a, b) => b.data.startDate.getTime() - a.data.startDate.getTime(),
+);
+const rendered = await Promise.all(work.map(async (w) => ({ entry: w, Content: (await render(w)).Content })));
+const projects = (await getCollection("projects")).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+---
+
+<Base title={`${profile.name} — ${profile.title}`}>
+  <main>
+    <header>
+      <h1>{profile.name}</h1>
+      <p>{profile.title}</p>
+      {profile.bio.map((p) => <p>{p}</p>)}
+    </header>
+
+    <section>
+      <h2>Work</h2>
+      {rendered.map(({ entry, Content }) => (
+        <article>
+          <h3>{entry.data.company}</h3>
+          <p>{entry.data.role}</p>
+          <p>{formatDateRange(entry.data.startDate, entry.data.endDate)}</p>
+          <Content />
+          <ul>{entry.data.tech.map((t) => <li>{t}</li>)}</ul>
+        </article>
+      ))}
+    </section>
+
+    <section>
+      <h2>Projects</h2>
+      {projects.map((p) => (
+        <article>
+          <h3>{p.data.url ? <a href={p.data.url}>{p.data.title}</a> : p.data.title}</h3>
+          <p>{p.data.summary}</p>
+          <ul>{p.data.tech.map((t) => <li>{t}</li>)}</ul>
+        </article>
+      ))}
+    </section>
+  </main>
+</Base>
