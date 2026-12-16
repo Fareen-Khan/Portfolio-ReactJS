@@ -47,6 +47,10 @@ export default config({
           label: "Cover image (optional)",
           description: "Stored next to the post and optimised at build time.",
         }),
+        coverAlt: fields.text({
+          label: "Cover description (alt text)",
+          description: "Describe the cover for screen readers. Leave empty if it's purely decorative.",
+        }),
         draft: fields.checkbox({
           label: "Draft",
           description: "Drafts are hidden on the live site.",
@@ -65,7 +69,10 @@ export default config({
       path: "src/content/projects/*",
       format: { contentField: "content" },
       schema: {
-        title: fields.slug({ name: { label: "Title" } }),
+        title: fields.slug({
+          name: { label: "Title" },
+          slug: { description: "Don't change the slug of a project that has a case study: the case study links to it by slug." },
+        }),
         summary: fields.text({ label: "Summary", multiline: true, validation: { isRequired: true } }),
         url: fields.url({ label: "URL" }),
         image: fields.text({ label: "Image URL" }),
@@ -88,7 +95,10 @@ export default config({
       path: "src/content/work/*",
       format: { contentField: "content" },
       schema: {
-        company: fields.slug({ name: { label: "Company" } }),
+        company: fields.slug({
+          name: { label: "Company" },
+          slug: { description: "Don't change the slug of a job that has a case study: the case study links to it by slug." },
+        }),
         role: fields.text({ label: "Role", validation: { isRequired: true } }),
         startDate: fields.date({ label: "Start date", validation: { isRequired: true } }),
         endDate: fields.date({ label: "End date (leave empty for current job)" }),

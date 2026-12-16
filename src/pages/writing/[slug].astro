@@ -62,7 +62,7 @@ const jsonLd = {
         {data.cover && (
           <Image
             src={data.cover}
-            alt=""
+            alt={data.coverAlt ?? ""}
             width={1040}
             height={520}
             format="webp"

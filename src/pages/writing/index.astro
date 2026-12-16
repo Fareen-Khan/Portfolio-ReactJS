@@ -3,11 +3,12 @@ import Base from "@/layouts/Base.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
 import ClosingFooter from "@/components/ClosingFooter.astro";
 import { getPosts, formatLongDate } from "@/lib/writing";
+import { profile } from "@/data/profile";
 
 const posts = await getPosts();
 ---
 
-<Base title="Writing" description="Notes and posts on building software." image="/og/writing.png">
+<Base title="Writing" description={profile.writingDescription} image="/og/writing.png">
   <div class="mx-auto max-w-[1040px] px-6">
     <SiteHeader />
     <main id="main" class="pb-20 pt-6 md:pt-10">
