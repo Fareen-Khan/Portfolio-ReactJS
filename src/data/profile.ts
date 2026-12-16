@@ -12,4 +12,6 @@ export const profile = {
     { label: "LinkedIn", href: "https://www.linkedin.com/in/fareenkhan/" },
   ],
   statsFmUser: "mcstar123",
+  /** Used by /writing, its share image and the RSS feed. */
+  writingDescription: "Notes and posts on building software.",
 } as const;

@@ -45,4 +45,20 @@ const notes = defineCollection({
   }),
 });
 
-export const collections = { work, projects, notes };
+// Blog posts, edited in Keystatic (/keystatic). Each post is a folder holding index.mdoc and an optional cover.
+const writing = defineCollection({
+  loader: glob({ pattern: "*/index.mdoc", base: "./src/content/writing" }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      summary: z.string(),
+      date: z.coerce.date(),
+      updated: z.coerce.date().optional(),
+      tags: z.array(z.string()).default([]),
+      cover: image().optional(),
+      coverAlt: z.string().optional(),
+      draft: z.boolean().default(false),
+    }),
+});
+
+export const collections = { work, projects, notes, writing };

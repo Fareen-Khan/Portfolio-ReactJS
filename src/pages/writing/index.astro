@@ -1,0 +1,46 @@
+---
+import Base from "@/layouts/Base.astro";
+import SiteHeader from "@/components/SiteHeader.astro";
+import ClosingFooter from "@/components/ClosingFooter.astro";
+import { getPosts, formatLongDate } from "@/lib/writing";
+import { profile } from "@/data/profile";
+
+const posts = await getPosts();
+---
+
+<Base title="Writing" description={profile.writingDescription} image="/og/writing.png">
+  <div class="mx-auto max-w-[1040px] px-6">
+    <SiteHeader />
+    <main id="main" class="pb-20 pt-6 md:pt-10">
+      <a href="/" class="font-mono text-xs text-soft hover:text-ink">← home</a>
+      <div class="mb-6 mt-8 flex items-baseline justify-between gap-4">
+        <h1 class="font-serif text-4xl font-medium md:text-5xl">Writing</h1>
+        <span class="font-mono text-xs text-soft">{posts.length} {posts.length === 1 ? "post" : "posts"}</span>
+      </div>
+      {posts.length === 0 ? (
+        <p class="border-t border-line pt-6 text-soft">Nothing here yet. Check back soon.</p>
+      ) : (
+        <ol>
+          {posts.map((p) => (
+            <li class="border-t border-line transition-colors hover:bg-card">
+              <a href={`/writing/${p.id}`} class="grid gap-x-6 gap-y-1 px-3 py-6 md:grid-cols-[7rem_1fr]">
+                <span class="font-mono text-xs text-soft md:pt-2">{formatLongDate(p.data.date)}</span>
+                <div>
+                  <h2 class="font-serif text-xl">
+                    {p.data.title}
+                    {p.data.draft && <span class="ml-2 align-middle font-mono text-[11px] uppercase tracking-widest text-accent">draft</span>}
+                  </h2>
+                  <p class="mt-1 max-w-2xl text-sm leading-relaxed text-soft">{p.data.summary}</p>
+                  {p.data.tags.length > 0 && (
+                    <p class="mt-2 font-mono text-[11px] text-soft">{p.data.tags.join(" / ")}</p>
+                  )}
+                </div>
+              </a>
+            </li>
+          ))}
+        </ol>
+      )}
+    </main>
+    <ClosingFooter />
+  </div>
+</Base>
