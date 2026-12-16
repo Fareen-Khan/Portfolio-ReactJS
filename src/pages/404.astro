@@ -1,19 +1,18 @@
 ---
 import Base from "@/layouts/Base.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
-import SiteFooter from "@/components/SiteFooter.astro";
+import ClosingFooter from "@/components/ClosingFooter.astro";
 ---
 
-<Base title="Track not found" description="This page doesn't exist.">
+<Base title="Page not found" description="This page doesn't exist.">
   <div class="mx-auto max-w-[1040px] px-6">
     <SiteHeader />
     <main class="py-24 md:py-32">
       <p class="font-mono text-xs uppercase tracking-widest text-accent">404</p>
-      <h1 class="mt-3 font-serif text-5xl font-medium leading-tight tracking-tight md:text-6xl">Track not found</h1>
-      <p class="mt-4 font-serif text-xl italic text-soft">This one never made the record.</p>
-      <p class="mt-2 font-hand text-2xl text-accent" aria-hidden="true">skip back to the start ↓</p>
-      <a href="/" class="mt-4 inline-block underline decoration-accent decoration-2 underline-offset-4 hover:text-accent">Back to the tracklist</a>
+      <h1 class="mt-3 font-serif text-5xl font-medium leading-tight tracking-tight md:text-6xl">Page not found</h1>
+      <p class="mt-4 font-serif text-xl italic text-soft">This page never made it out of the studio.</p>
+      <a href="/" class="mt-4 inline-block underline decoration-accent decoration-2 underline-offset-4 hover:text-accent">Back home</a>
     </main>
-    <SiteFooter />
+    <ClosingFooter />
   </div>
 </Base>

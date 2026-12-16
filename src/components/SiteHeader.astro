@@ -4,10 +4,11 @@ import { profile } from "@/data/profile";
 ---
 
 <header class="flex items-center justify-between py-6">
-  <a href="/" class="font-mono text-xs text-soft hover:text-ink">{profile.name.toLowerCase()} · liner notes</a>
+  <a href="/" class="font-mono text-xs text-soft hover:text-ink">{profile.name.toLowerCase()}</a>
   <nav class="flex items-center gap-5 text-sm" aria-label="Sections">
     <a href="/#work" class="text-soft hover:text-ink">Work</a>
     <a href="/#projects" class="text-soft hover:text-ink">Projects</a>
+    <a href="/notes" class="text-soft hover:text-ink">Notes</a>
     <ThemeToggle client:load />
   </nav>
 </header>

@@ -7,46 +7,44 @@ const projects = (await getCollection("projects")).sort(
 );
 ---
 
-<section id="projects" class="scroll-mt-6 pb-20">
-  <div class="mb-6 flex items-baseline gap-4">
-    <h2 class="font-serif text-3xl font-medium whitespace-nowrap">Side B · Projects</h2>
-    <span class="font-hand text-xl text-accent" aria-hidden="true">bonus tracks ↓</span>
+<section id="projects" class="scroll-mt-6 pb-8">
+  <div data-reveal class="mb-10">
+    <h2 class="font-serif text-4xl font-normal tracking-tight md:text-5xl">
+      Selected projects <sup class="align-super font-mono text-xs text-accent">({String(projects.length).padStart(2, "0")})</sup>
+    </h2>
   </div>
-  <ul class="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-5">
-    {projects.map((p) => {
+  <ul class="grid gap-6 md:grid-cols-2">
+    {projects.map((p, i) => {
       const title = p.data.title.trim();
       const cover = p.data.cover ?? p.data.image;
       return (
-        <li class="flex flex-col rounded-xl border border-line bg-card p-3">
-          <div class="aspect-square overflow-hidden rounded-lg border border-line">
+        <li data-reveal style={`--i: ${i % 2}`} class="flex flex-col overflow-hidden rounded-2xl border border-line bg-card">
+          <div class="aspect-[16/10] overflow-hidden border-b border-line">
             {cover ? (
-              <Image src={cover} alt="" width={400} height={400} format="webp" loading="lazy" class="size-full object-cover" />
+              <Image src={cover} alt="" width={800} height={500} format="webp" loading="lazy" class="size-full object-cover" />
             ) : (
-              <div class="flex size-full items-center justify-center bg-accent font-serif text-6xl text-bg">
+              <div class="flex size-full items-center justify-center bg-accent/15 font-serif text-7xl text-accent">
                 {title[0]}
               </div>
             )}
           </div>
-          <div class="mt-3 flex items-start justify-between gap-2 px-1">
-            <h3 class="font-serif text-lg leading-snug">{title}</h3>
-            {p.data.url && (
-              <a
-                href={p.data.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Open ${title}`}
-                class="mt-1 shrink-0 text-soft hover:text-accent"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                </svg>
-              </a>
-            )}
+          <div class="flex flex-1 flex-col p-6">
+            <h3 class="font-serif text-[1.35rem] leading-snug">{title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-soft">{p.data.summary}</p>
+            <div class="mt-auto flex items-baseline justify-between gap-4 pt-5 font-mono text-xs">
+              <span class="text-soft">{p.data.tech.join(" / ")}</span>
+              {p.data.caseStudy ? (
+                <a href={`/notes/${p.id}`} class="shrink-0 text-accent underline-offset-4 hover:underline">case study →</a>
+              ) : p.data.url ? (
+                <a
+                  href={p.data.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="shrink-0 text-accent underline-offset-4 hover:underline"
+                >{p.data.url.includes("github.com") ? "github ↗" : "visit ↗"}</a>
+              ) : null}
+            </div>
           </div>
-          <p class="mt-1 px-1 text-xs text-soft">{p.data.tech.join(" · ")}</p>
-          {p.data.caseStudy && (
-            <a href={`/notes/${p.id}`} class="mt-3 px-1 text-sm underline decoration-accent underline-offset-4">Liner notes →</a>
-          )}
         </li>
       );
     })}

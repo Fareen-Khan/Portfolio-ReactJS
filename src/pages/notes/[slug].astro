@@ -3,7 +3,7 @@ import type { GetStaticPaths } from "astro";
 import { getCollection, getEntry, render } from "astro:content";
 import Base from "@/layouts/Base.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
-import SiteFooter from "@/components/SiteFooter.astro";
+import ClosingFooter from "@/components/ClosingFooter.astro";
 import Pill from "@/components/Pill.astro";
 import MarginNote from "@/components/MarginNote.astro";
 import Todo from "@/components/Todo.astro";
@@ -44,7 +44,7 @@ const jsonLd = {
   <div class="mx-auto max-w-[1040px] px-6">
     <SiteHeader />
     <main class="pb-20 pt-6 md:pt-10">
-      <a href="/" class="font-mono text-xs text-soft hover:text-ink">← all tracks</a>
+      <a href="/notes" class="font-mono text-xs text-soft hover:text-ink">← all notes</a>
       <article class="mt-8">
         <header class="max-w-[68ch]">
           <p class="font-mono text-xs uppercase tracking-widest text-accent">liner notes</p>
@@ -73,12 +73,12 @@ const jsonLd = {
       {other && (
         <nav class="mt-16 max-w-[68ch] border-t border-line pt-6" aria-label="More liner notes">
           <a href={`/notes/${other.id}`} class="group block">
-            <span class="font-mono text-xs text-soft">next track →</span>
+            <span class="font-mono text-xs text-soft">next note →</span>
             <span class="mt-1 block font-serif text-xl group-hover:text-accent">{other.data.title}</span>
           </a>
         </nav>
       )}
     </main>
-    <SiteFooter />
+    <ClosingFooter />
   </div>
 </Base>

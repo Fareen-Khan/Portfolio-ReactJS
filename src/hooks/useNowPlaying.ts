@@ -1,20 +1,16 @@
 import { useEffect, useState } from "react";
-import type { NowPlayingState, RecentTrack, Track } from "@/lib/types";
+import type { Track } from "@/lib/types";
 
-const POLL_MS = 5000;
-const RECENT_COUNT = 3;
+const POLL_MS = 10000;
 
 type StatsFmTrack = {
   name?: string;
   artists?: { name?: string }[];
   albums?: { name?: string; image?: string }[];
-  durationMs?: number;
   externalIds?: { spotify?: string[] };
 };
 
-type CurrentResponse = {
-  item?: { isPlaying?: boolean; progressMs?: number; track?: StatsFmTrack };
-};
+type CurrentResponse = { item?: { isPlaying?: boolean; track?: StatsFmTrack } };
 type RecentResponse = { items?: { track?: StatsFmTrack }[] };
 
 async function getJson<T>(url: string, signal: AbortSignal): Promise<T> {
@@ -36,40 +32,12 @@ function toTrack(t: StatsFmTrack | undefined, isPlaying: boolean): Track | null 
   };
 }
 
-/** The first few distinct tracks that are not the one being shown. */
-function pickRecent(items: RecentResponse["items"], shown: Track): RecentTrack[] {
-  const seen = new Set([`${shown.title}|${shown.artist}`]);
-  const out: RecentTrack[] = [];
-  for (const item of items ?? []) {
-    const t = item.track;
-    const title = t?.name;
-    if (!title) continue;
-    const artist = t.artists?.[0]?.name ?? "Unknown artist";
-    const key = `${title}|${artist}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    out.push({ title, artist });
-    if (out.length === RECENT_COUNT) break;
-  }
-  return out;
-}
-
-const INITIAL: NowPlayingState = {
-  track: null,
-  recent: [],
-  progressMs: null,
-  durationMs: null,
-  fetchedAt: 0,
-  settled: false,
-};
-
 /**
- * The user's current (or most recent) track from stats.fm, plus recent
- * history and playback progress. Polls while the tab is visible; on a failed
- * request it keeps showing the last good data.
+ * The user's current (or most recent) track from stats.fm. Polls while the tab
+ * is visible; on a failed request it keeps showing the last good data.
  */
-export function useNowPlaying(user: string): NowPlayingState {
-  const [state, setState] = useState<NowPlayingState>(INITIAL);
+export function useNowPlaying(user: string): Track | null {
+  const [track, setTrack] = useState<Track | null>(null);
 
   useEffect(() => {
     const base = `https://api.stats.fm/api/v1/users/${encodeURIComponent(user)}/streams`;
@@ -83,32 +51,15 @@ export function useNowPlaying(user: string): NowPlayingState {
       try {
         const [current, recent] = await Promise.all([
           getJson<CurrentResponse>(`${base}/current`, signal),
-          getJson<RecentResponse>(`${base}/recent?limit=10`, signal),
+          getJson<RecentResponse>(`${base}/recent?limit=1`, signal),
         ]);
         const isPlaying = current.item?.isPlaying ?? false;
         const raw = isPlaying ? current.item?.track : recent.items?.[0]?.track;
-        const track = toTrack(raw, isPlaying);
-        if (!track) {
-          setState((s) => ({ ...s, settled: true }));
-          return;
-        }
-        const progress = current.item?.progressMs;
-        const duration = raw?.durationMs;
-        const hasProgress =
-          isPlaying && typeof progress === "number" && typeof duration === "number" && duration > 0;
-        setState({
-          track,
-          // When not playing, the newest recent item is the track itself.
-          recent: pickRecent(recent.items, track),
-          progressMs: hasProgress ? progress : null,
-          durationMs: hasProgress ? duration : null,
-          fetchedAt: Date.now(),
-          settled: true,
-        });
+        const next = toTrack(raw, isPlaying);
+        if (next) setTrack(next);
       } catch (error) {
         if (signal.aborted) return;
         console.error("Error fetching stats.fm data:", error);
-        setState((s) => (s.settled ? s : { ...s, settled: true }));
       }
     }
 
@@ -134,5 +85,5 @@ export function useNowPlaying(user: string): NowPlayingState {
     };
   }, [user]);
 
-  return state;
+  return track;
 }

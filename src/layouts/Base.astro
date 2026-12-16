@@ -34,13 +34,14 @@ const ogImage = new URL(image, Astro.site).href;
     <meta name="color-scheme" content="dark light" />
     <script is:inline>
       // Runs before first paint. Dark is the deliberate default; we do not
-      // follow prefers-color-scheme.
+      // follow prefers-color-scheme. The js class gates JS-only initial states.
       (function () {
         var theme = "dark";
         try {
           if (localStorage.getItem("theme") === "light") theme = "light";
         } catch (e) {}
         document.documentElement.setAttribute("data-theme", theme);
+        document.documentElement.classList.add("js");
       })();
     </script>
     <title>{fullTitle}</title>
@@ -67,5 +68,8 @@ const ogImage = new URL(image, Astro.site).href;
   </head>
   <body>
     <slot />
+    <script>
+      import "@/scripts/reveal";
+    </script>
   </body>
 </html>

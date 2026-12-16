@@ -5,19 +5,9 @@ export function formatMonthYear(date: Date): string {
   return `${MONTHS[date.getUTCMonth()]} ${String(date.getUTCFullYear()).slice(-2)}`;
 }
 
-/** Whole months between two dates, counting the end date's month as worked. */
-export function monthsBetween(start: Date, end: Date): number {
-  const months =
-    (end.getUTCFullYear() - start.getUTCFullYear()) * 12 +
-    (end.getUTCMonth() - start.getUTCMonth()) +
-    1;
-  return Math.max(1, months);
-}
-
-/** e.g. "1y 3m", "4m", "2y" */
-export function formatDuration(start: Date, end: Date): string {
-  const total = monthsBetween(start, end);
-  const years = Math.floor(total / 12);
-  const months = total % 12;
-  return [years ? `${years}y` : "", months || !years ? `${months}m` : ""].filter(Boolean).join(" ");
+/** e.g. "2023 — 24", or just "2022" when both ends fall in the same year. */
+export function formatYearRange(start: Date, end: Date): string {
+  const a = start.getUTCFullYear();
+  const b = end.getUTCFullYear();
+  return a === b ? String(a) : `${a} — ${String(b).slice(-2)}`;
 }

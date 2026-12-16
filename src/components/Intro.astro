@@ -1,0 +1,27 @@
+---
+import { profile } from "@/data/profile";
+import { resumeHref } from "@/lib/resume";
+
+const links = [
+  ...(resumeHref ? [{ label: "Résumé", href: resumeHref, external: false }] : []),
+  ...profile.socials.map((s) => ({ label: `${s.label} ↗`, href: s.href, external: true })),
+];
+---
+
+<section id="intro" class="py-24 md:py-32">
+  <div data-reveal>
+    <p class="font-mono text-xs text-accent">({profile.tagline})</p>
+    <p class="mt-6 max-w-[34rem] text-[1.25rem] leading-relaxed">{profile.intro}</p>
+    <ul class="mt-8 flex flex-wrap gap-x-8 gap-y-2 font-mono text-sm">
+      {links.map((l) => (
+        <li>
+          <a
+            href={l.href}
+            class="underline decoration-accent decoration-2 underline-offset-4 hover:text-accent"
+            {...(l.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+          >{l.label}</a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
