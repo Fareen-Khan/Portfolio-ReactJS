@@ -1,9 +1,9 @@
 
 import MouseFollower from "./components/MouseFollower";
 import Spotify from "./components/Spotify";
-import Work from "./pages/Work";
-import Projects from "./pages/Projects";
-import { Card, CardContent } from "./components/ui/card";
+import { Bio } from "./components/sections/Bio";
+import { Work } from "./components/sections/Work";
+import { Projects } from "./components/sections/Projects";
 import { Github, Linkedin } from "lucide-react";
 
 export default function App() {
@@ -41,26 +41,7 @@ export default function App() {
 
           {/* ─── Main Content ─────────────────────── */}
           <main className="w-full md:flex-1 p-8 space-y-16 md:border-l md:border-gray-800">
-            <section id="bio" className="text-gray-400 space-y-4">
-              <Card className="bg-transparent border-0 text-gray-400">
-                <CardContent className="space-y-4 hover:backdrop-blur-xs hover:backdrop-opacity-75">
-                  <p>
-                    I am a Software Engineer passionate about building
-                    user-centric applications. My favorite work lies at the
-                    intersection of mobile and web development, where I can
-                    leverage my skills in Swift/SwiftUI, React/Next.js,
-                    TypeScript, and cloud platforms like Firebase and Vercel.
-                    I thrive on creating pixel-perfect interfaces in Figma and
-                    automating CI/CD pipelines in Docker, always with a focus
-                    on performance, maintainability, and delightful user
-                    experiences.
-                  </p>
-                  <p>
-                    In my free time I love activities like hiking, volleyball, playing piano, listening to music, and most of all travelling. My latest adventure involves Portugal. I visited Lisbon, Algarve and the Azores. Sao Miguel is one of the most beautiful places on earth. Fun fact: I blacked out in the middle of the Atlantic due to heat stroke while whale watching 😋.
-                  </p>
-                </CardContent>
-              </Card>
-            </section>
+            <Bio />
 
             {/* Work & Projects */}
             <Work />
