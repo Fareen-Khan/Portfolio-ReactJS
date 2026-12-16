@@ -1,11 +1,10 @@
 // Fades [data-reveal] elements in as they scroll into view. The hidden initial
-// state only exists under html.js (see global.css), so without JS, or with
-// reduced motion, everything is simply visible.
+// state only applies once this script adds html.reveal-on (see global.css), so
+// without JS, if this file fails to load, or with reduced motion, everything is
+// simply visible.
 const items = document.querySelectorAll<HTMLElement>("[data-reveal]");
 
-if (!("IntersectionObserver" in window)) {
-  items.forEach((el) => el.classList.add("is-revealed"));
-} else {
+if ("IntersectionObserver" in window) {
   const io = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
@@ -17,4 +16,5 @@ if (!("IntersectionObserver" in window)) {
     { threshold: 0.15 },
   );
   items.forEach((el) => io.observe(el));
+  document.documentElement.classList.add("reveal-on");
 }

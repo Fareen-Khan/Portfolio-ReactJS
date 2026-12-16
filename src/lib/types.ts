@@ -3,7 +3,8 @@ export type Track = {
   artist: string;
   album: string;
   imageUrl: string;
-  link: string;
+  /** Spotify URL, when the stream carries a Spotify ID. */
+  link: string | null;
   isPlaying: boolean;
 };
 

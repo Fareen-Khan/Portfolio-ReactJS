@@ -155,8 +155,9 @@ html.no-canvas .particle-hint {
     }
   }
 
-  /* Scroll reveal: hidden only while JS runs (html.js) and motion is allowed. */
-  html.js [data-reveal] {
+  /* Scroll reveal: hidden only once reveal.ts has started (html.reveal-on), so a
+     failed script load leaves everything visible. Motion must be allowed. */
+  html.reveal-on [data-reveal] {
     opacity: 0;
     transform: translateY(20px);
     transition:
@@ -164,7 +165,7 @@ html.no-canvas .particle-hint {
       transform 0.7s ease-out;
     transition-delay: calc(min(var(--i, 0), 5) * 80ms);
   }
-  html.js [data-reveal].is-revealed {
+  html.reveal-on [data-reveal].is-revealed {
     opacity: 1;
     transform: none;
   }

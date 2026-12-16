@@ -1,5 +1,5 @@
 ---
-import ThemeToggle from "./ThemeToggle";
+import ThemeToggle from "./ThemeToggle.astro";
 import { profile } from "@/data/profile";
 ---
 
@@ -9,6 +9,6 @@ import { profile } from "@/data/profile";
     <a href="/#work" class="text-soft hover:text-ink">Work</a>
     <a href="/#projects" class="text-soft hover:text-ink">Projects</a>
     <a href="/notes" class="text-soft hover:text-ink">Notes</a>
-    <ThemeToggle client:load />
+    <ThemeToggle />
   </nav>
 </header>

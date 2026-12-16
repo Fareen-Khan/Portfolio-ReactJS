@@ -29,14 +29,13 @@ const spotifyLink = (t: StatsFmTrack | undefined) => {
 };
 
 function toTrack(t: StatsFmTrack | undefined, isPlaying: boolean): Track | null {
-  const link = spotifyLink(t);
-  if (!t?.name || !link) return null;
+  if (!t?.name) return null;
   return {
     title: t.name,
     artist: t.artists?.[0]?.name ?? "Unknown artist",
     album: t.albums?.[0]?.name ?? "",
     imageUrl: t.albums?.[0]?.image ?? "",
-    link,
+    link: spotifyLink(t),
     isPlaying,
   };
 }
@@ -79,7 +78,7 @@ export function useNowPlaying(user: string): { track: Track | null; recent: Rece
         const current = await getJson<CurrentResponse>(`${base}/current`, signal);
         const isPlaying = current.item?.isPlaying ?? false;
         // Refetch the list when stale, or right after playback stops (a new stream was just logged).
-        const stale = Date.now() - recentAt >= RECENT_MS - 1000 || items.length === 0;
+        const stale = Date.now() - recentAt >= RECENT_MS - 1000;
         if (stale || (wasPlaying && !isPlaying)) {
           const res = await getJson<RecentResponse>(`${base}/recent?limit=${RECENT_LIMIT}`, signal);
           items = res.items ?? [];

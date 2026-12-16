@@ -1,0 +1,44 @@
+---
+// Plain button + a few lines of script, so pages don't load React just for this.
+// The icon is chosen by CSS from html[data-theme] (see global.css).
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  aria-label="Switch to light theme"
+  class="inline-flex size-8 items-center justify-center rounded-full border border-line text-soft transition-colors hover:text-ink"
+>
+  <svg class="theme-icon-dark" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="4"></circle>
+    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+  </svg>
+  <svg class="theme-icon-light" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+  </svg>
+</button>
+
+<script>
+  const root = document.documentElement;
+  const buttons = document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]");
+
+  // The label says what pressing the button will do.
+  const label = () => {
+    const next = root.dataset.theme === "light" ? "dark" : "light";
+    buttons.forEach((b) => b.setAttribute("aria-label", `Switch to ${next} theme`));
+  };
+
+  buttons.forEach((b) =>
+    b.addEventListener("click", () => {
+      const next = root.dataset.theme === "light" ? "dark" : "light";
+      root.dataset.theme = next;
+      try {
+        localStorage.setItem("theme", next);
+      } catch {
+        /* storage unavailable; theme still applies for this visit */
+      }
+      label();
+    }),
+  );
+  label();
+</script>

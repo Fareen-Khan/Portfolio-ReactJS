@@ -69,7 +69,7 @@ const { lines = ["Fareen", "Khan."], heading = profile.name, class: className = 
     if (!stage || !canvas || !ctx) return fallback();
     try {
       await Promise.race([
-        document.fonts.load('400 100px "Fraunces"'),
+        document.fonts ? document.fonts.load('400 100px "Fraunces"') : Promise.reject(new Error("no font API")),
         new Promise((_, reject) => setTimeout(() => reject(new Error("font timeout")), 3000)),
       ]);
     } catch {
@@ -341,5 +341,5 @@ const { lines = ["Fareen", "Khan."], heading = profile.name, class: className = 
     }).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
   }
 
-  init();
+  init().catch(fallback);
 </script>

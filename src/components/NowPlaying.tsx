@@ -67,7 +67,7 @@ export default function NowPlaying({ user }: { user: string }) {
 
   const rows = [
     ...(track.isPlaying
-      ? [{ title: track.title, artist: track.artist, imageUrl: track.imageUrl, link: track.link as string | null, when: "now" }]
+      ? [{ title: track.title, artist: track.artist, imageUrl: track.imageUrl, link: track.link, when: "now" }]
       : []),
     ...recent.map((r) => ({ title: r.title, artist: r.artist, imageUrl: r.imageUrl, link: r.link, when: formatAgo(r.playedAt) })),
   ].slice(0, MAX_ROWS);
@@ -94,14 +94,14 @@ export default function NowPlaying({ user }: { user: string }) {
       aria-hidden={!shown}
       onPointerEnter={onEnter}
       onPointerLeave={onLeave}
-      className={`fixed bottom-5 left-5 z-50 max-w-[18rem] transition-[opacity,transform] duration-500 max-[379px]:hidden motion-reduce:transition-none ${
+      className={`fixed bottom-5 left-5 z-50 max-w-[min(18rem,calc(100vw-2.5rem))] transition-[opacity,transform] duration-500 motion-reduce:transition-none ${
         shown ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"
       }`}
     >
       <div
         id={panelId}
         hidden={!open}
-        className="pill-panel absolute bottom-full left-0 mb-2 w-72 rounded-2xl border border-line bg-card/95 p-2 shadow-lg backdrop-blur"
+        className="pill-panel absolute bottom-full left-0 mb-2 w-[min(18rem,calc(100vw-2.5rem))] rounded-2xl border border-line bg-card/95 p-2 shadow-lg backdrop-blur"
       >
         <p className="px-2 pb-1 pt-1 font-mono text-[0.65rem] text-soft">recently played</p>
         <ul>
