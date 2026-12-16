@@ -29,13 +29,17 @@ const jsonLd = {
     </div>
     <ParticleName />
     <div class="pointer-events-none absolute inset-x-0 bottom-6" aria-hidden="true">
-      <div class="mx-auto max-w-[1040px] px-6 text-right">
+      <div class="mx-auto flex max-w-[1040px] items-baseline justify-between gap-4 px-6">
+        <span id="particle-hint" class="particle-hint font-mono text-xs text-soft">
+          <span class="hint-hover">move your cursor</span>
+          <span class="hint-touch">tap the name</span>
+        </span>
         <span class="scroll-cue inline-block font-mono text-xs text-soft">scroll ↓</span>
       </div>
     </div>
   </section>
   <div class="mx-auto max-w-[1040px] px-6">
-    <main>
+    <main id="main">
       <Intro />
       <WorkList />
       <ProjectGrid />

@@ -9,10 +9,10 @@ const notes = (await getCollection("notes", ({ data }) => import.meta.env.DEV ||
 );
 ---
 
-<Base title="Liner notes" description="Case studies on the work and projects behind the tracklist.">
+<Base title="Liner notes" description="Case studies on the work and projects behind the tracklist." image="/og/notes.png">
   <div class="mx-auto max-w-[1040px] px-6">
     <SiteHeader />
-    <main class="pb-20 pt-6 md:pt-10">
+    <main id="main" class="pb-20 pt-6 md:pt-10">
       <a href="/" class="font-mono text-xs text-soft hover:text-ink">← home</a>
       <div class="mb-6 mt-8 flex items-baseline justify-between gap-4">
         <h1 class="font-serif text-4xl font-medium md:text-5xl">Liner notes</h1>

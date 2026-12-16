@@ -40,10 +40,10 @@ const jsonLd = {
 };
 ---
 
-<Base title={data.title} description={data.summary} type="article" jsonLd={jsonLd}>
+<Base title={data.title} description={data.summary} image={`/og/notes/${entry.id}.png`} type="article" jsonLd={jsonLd}>
   <div class="mx-auto max-w-[1040px] px-6">
     <SiteHeader />
-    <main class="pb-20 pt-6 md:pt-10">
+    <main id="main" class="pb-20 pt-6 md:pt-10">
       <a href="/notes" class="font-mono text-xs text-soft hover:text-ink">← all notes</a>
       <article class="mt-8">
         <header class="max-w-[68ch]">

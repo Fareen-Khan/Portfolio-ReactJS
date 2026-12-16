@@ -16,7 +16,7 @@ const siteName = "Fareen Khan";
 const {
   title,
   description = "Portfolio of Fareen Khan, a full-stack and iOS engineer working with React, TypeScript and SwiftUI.",
-  image = "/og-image.png",
+  image = "/og/index.png",
   type = "website",
   jsonLd,
 } = Astro.props;
@@ -49,7 +49,9 @@ const ogImage = new URL(image, Astro.site).href;
     <link rel="canonical" href={canonical} />
     <link rel="preload" as="font" type="font/woff2" href={fraunces} crossorigin />
     <link rel="preload" as="font" type="font/woff2" href={inter} crossorigin />
-    <link rel="icon" href="/favicon.ico" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
     <meta property="og:type" content={type} />
@@ -67,6 +69,10 @@ const ogImage = new URL(image, Astro.site).href;
     {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
   <body>
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:font-mono focus:text-xs focus:text-bg"
+    >Skip to content</a>
     <slot />
     <script>
       import "@/scripts/reveal";

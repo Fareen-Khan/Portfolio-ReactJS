@@ -6,3 +6,13 @@ export type Track = {
   link: string;
   isPlaying: boolean;
 };
+
+export type RecentTrack = {
+  title: string;
+  artist: string;
+  imageUrl: string;
+  /** Spotify URL, when the stream carries a Spotify ID. */
+  link: string | null;
+  /** Epoch ms the stream ended. */
+  playedAt: number;
+};

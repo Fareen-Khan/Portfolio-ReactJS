@@ -90,6 +90,44 @@ body {
   color: var(--bg);
 }
 
+/* Keyboard focus: a clear accent ring on every interactive element. */
+a:focus-visible {
+  border-radius: 0.25rem;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Landing hint: cursor text on fine pointers, tap text otherwise. Hidden when the
+   particles are static (reduced motion) or unavailable, and after first use. */
+.particle-hint {
+  transition: opacity 0.6s ease-out;
+}
+.particle-hint.is-used {
+  opacity: 0;
+}
+.hint-touch {
+  display: none;
+}
+@media not all and (hover: hover) and (pointer: fine) {
+  .hint-hover {
+    display: none;
+  }
+  .hint-touch {
+    display: inline;
+  }
+}
+html:not(.js) .particle-hint,
+html.no-canvas .particle-hint {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .particle-hint {
+    display: none;
+  }
+}
+
 /* Cross-document page transitions (CSS only). */
 @view-transition {
   navigation: auto;
@@ -176,6 +214,19 @@ body {
     }
     to {
       height: 100%;
+    }
+  }
+}
+
+/* Recently-played panel: a short fade-up, only when motion is allowed. */
+@media (prefers-reduced-motion: no-preference) {
+  .pill-panel:not([hidden]) {
+    animation: panel-in 160ms ease-out;
+  }
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
     }
   }
 }

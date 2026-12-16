@@ -1,9 +1,19 @@
 ---
 import { profile } from "@/data/profile";
+
+interface Props {
+  /** Text lines the particles spell, top to bottom. */
+  lines?: string[];
+  /** Accessible heading text for the page's h1 (the canvas itself is decorative). */
+  heading?: string;
+  /** Classes for the stage; controls how tall the block is. */
+  class?: string;
+}
+const { lines = ["Fareen", "Khan."], heading = profile.name, class: className = "min-h-[22rem] flex-1" } = Astro.props;
 ---
 
-<div id="particle-stage" class="relative min-h-[22rem] flex-1">
-  <h1 class="landing-h1">{profile.name}</h1>
+<div id="particle-stage" class:list={["relative", className]} data-lines={JSON.stringify(lines)}>
+  <h1 class="landing-h1" aria-label={heading}>{lines.join(" ")}</h1>
   <canvas id="particle-canvas" aria-hidden="true" class="absolute inset-0 size-full touch-pan-y"></canvas>
 </div>
 
@@ -82,6 +92,9 @@ import { profile } from "@/data/profile";
     let ink = "#fff";
     let accentColor = "#f60";
     let pointer: { x: number; y: number } | null = null;
+    let radius = POINTER_RADIUS;
+    let releaseTimer = 0;
+    const hint = document.getElementById("particle-hint");
     let introStart = 0;
     let intro = false;
     let raf = 0;
@@ -110,7 +123,7 @@ import { profile } from "@/data/profile";
       off.width = w;
       off.height = h;
       const o = off.getContext("2d", { willReadFrequently: true })!;
-      const lines = ["Fareen", "Khan."];
+      const lines: string[] = JSON.parse(stage!.dataset.lines ?? "[]");
 
       // Big on desktop, but never taller than ~70% of the landing.
       let font = Math.min(mobile ? w * 0.26 : w * 0.24, 280, (h * 0.7) / (lines.length * 0.95));
@@ -218,7 +231,7 @@ import { profile } from "@/data/profile";
 
       let maxV = 0;
       let maxD = 0;
-      const R2 = POINTER_RADIUS * POINTER_RADIUS;
+      const R2 = radius * radius;
       for (let i = 0; i < count; i++) {
         let ax = (tx[i] - x[i]) * STIFFNESS;
         let ay = (ty[i] - y[i]) * STIFFNESS;
@@ -228,7 +241,7 @@ import { profile } from "@/data/profile";
           const d2 = dx * dx + dy * dy;
           if (d2 < R2) {
             const d = Math.sqrt(d2) || 1;
-            const f = (1 - d / POINTER_RADIUS) * POINTER_STRENGTH;
+            const f = (1 - d / radius) * POINTER_STRENGTH;
             ax += (dx / d) * f;
             ay += (dy / d) * f;
           }
@@ -262,12 +275,23 @@ import { profile } from "@/data/profile";
 
     function setPointer(e: PointerEvent) {
       const r = canvas!.getBoundingClientRect();
+      clearTimeout(releaseTimer);
       pointer = { x: e.clientX - r.left, y: e.clientY - r.top };
+      // A fingertip is wider than a cursor, so give touch a larger push.
+      radius = e.pointerType === "mouse" ? POINTER_RADIUS : POINTER_RADIUS * 1.6;
+      hint?.classList.add("is-used");
       wake();
     }
     function clearPointer() {
+      clearTimeout(releaseTimer);
       pointer = null;
       wake();
+    }
+    // A tap lifts before the next frame, so hold touch pointers briefly to let the scatter play.
+    function releasePointer(e: PointerEvent) {
+      if (e.pointerType === "mouse") return clearPointer();
+      clearTimeout(releaseTimer);
+      releaseTimer = window.setTimeout(clearPointer, 300);
     }
 
     readColors();
@@ -279,8 +303,8 @@ import { profile } from "@/data/profile";
       wake();
       canvas.addEventListener("pointermove", setPointer);
       canvas.addEventListener("pointerdown", setPointer);
-      canvas.addEventListener("pointerleave", clearPointer);
-      canvas.addEventListener("pointerup", clearPointer);
+      canvas.addEventListener("pointerleave", releasePointer);
+      canvas.addEventListener("pointerup", releasePointer);
       canvas.addEventListener("pointercancel", clearPointer);
       document.addEventListener("visibilitychange", wake);
       if (landing && "IntersectionObserver" in window) {

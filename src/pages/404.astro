@@ -2,14 +2,17 @@
 import Base from "@/layouts/Base.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
 import ClosingFooter from "@/components/ClosingFooter.astro";
+import ParticleName from "@/components/ParticleName.astro";
 ---
 
 <Base title="Page not found" description="This page doesn't exist.">
   <div class="mx-auto max-w-[1040px] px-6">
     <SiteHeader />
-    <main class="py-24 md:py-32">
-      <p class="font-mono text-xs uppercase tracking-widest text-accent">404</p>
-      <h1 class="mt-3 font-serif text-5xl font-medium leading-tight tracking-tight md:text-6xl">Page not found</h1>
+  </div>
+  <ParticleName lines={["404."]} heading="Page not found" class="min-h-[60vh]" />
+  <div class="mx-auto max-w-[1040px] px-6">
+    <main id="main" class="py-12 md:py-16">
+      <p class="font-serif text-4xl font-medium leading-tight tracking-tight md:text-5xl">Page not found</p>
       <p class="mt-4 font-serif text-xl italic text-soft">This page never made it out of the studio.</p>
       <a href="/" class="mt-4 inline-block underline decoration-accent decoration-2 underline-offset-4 hover:text-accent">Back home</a>
     </main>
