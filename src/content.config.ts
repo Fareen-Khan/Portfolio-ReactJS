@@ -22,6 +22,7 @@ const projects = defineCollection({
     tech: z.array(z.string()).default([]),
     date: z.coerce.date(),
     caseStudy: z.boolean().default(false),
+    featured: z.boolean().default(false),
     cover: z.string().optional(),
   }),
 });

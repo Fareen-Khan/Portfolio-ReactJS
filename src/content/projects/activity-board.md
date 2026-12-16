@@ -6,4 +6,5 @@ image: "https://i.imgur.com/LCdAOH9.png"
 tech: ["JavaScript"]
 date: "2025-06-02"
 caseStudy: false
+featured: true
 ---

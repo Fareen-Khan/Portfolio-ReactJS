@@ -1,47 +1,78 @@
 ---
-import { getCollection } from "astro:content";
+import { getCollection, type CollectionEntry } from "astro:content";
 import { Image } from "astro:assets";
 
-const projects = (await getCollection("projects")).sort(
-  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
-);
+type Project = CollectionEntry<"projects">;
+
+const byDate = (a: Project, b: Project) => b.data.date.getTime() - a.data.date.getTime();
+const all = await getCollection("projects");
+
+// Featured: projects with a case study lead, then newest first.
+const featured = all
+  .filter((p) => p.data.featured)
+  .sort((a, b) => Number(b.data.caseStudy) - Number(a.data.caseStudy) || byDate(a, b));
+const archive = all.filter((p) => !p.data.featured).sort(byDate);
+
+const count = (n: number) => String(n).padStart(2, "0");
+const linkLabel = (url: string) => (url.includes("github.com") ? "github ↗" : "visit ↗");
 ---
 
 <section id="projects" class="scroll-mt-6 pb-8">
   <div data-reveal class="mb-10">
     <h2 class="font-serif text-4xl font-normal tracking-tight md:text-5xl">
-      Selected projects <sup class="align-super font-mono text-xs text-accent">({String(projects.length).padStart(2, "0")})</sup>
+      Selected projects <sup class="align-super font-mono text-xs text-accent">({count(featured.length)})</sup>
     </h2>
   </div>
+
   <ul class="grid gap-6 md:grid-cols-2">
-    {projects.map((p, i) => {
-      const title = p.data.title.trim();
+    {featured.map((p, i) => {
+      const lead = i === 0;
       const cover = p.data.cover ?? p.data.image;
       return (
-        <li data-reveal style={`--i: ${i % 2}`} class="flex flex-col overflow-hidden rounded-2xl border border-line bg-card">
-          <div class="aspect-[16/10] overflow-hidden border-b border-line">
+        <li
+          data-reveal
+          style={`--i: ${lead ? 0 : (i - 1) % 2}`}
+          class:list={[
+            "flex flex-col overflow-hidden rounded-2xl border border-line bg-card",
+            lead && "md:col-span-2 md:grid md:grid-cols-[3fr_2fr]",
+          ]}
+        >
+          <div
+            class:list={[
+              "aspect-[16/10] overflow-hidden border-b border-line",
+              lead && "relative md:aspect-auto md:h-[26rem] md:border-b-0 md:border-r",
+            ]}
+          >
             {cover ? (
-              <Image src={cover} alt="" width={800} height={500} format="webp" loading="lazy" class="size-full object-cover" />
+              <Image
+                src={cover}
+                alt=""
+                width={lead ? 1100 : 800}
+                height={lead ? 690 : 500}
+                format="webp"
+                loading="lazy"
+                class:list={["size-full object-cover", lead && "object-top md:absolute md:inset-0"]}
+              />
             ) : (
               <div class="flex size-full items-center justify-center bg-accent/15 font-serif text-7xl text-accent">
-                {title[0]}
+                {p.data.title.trim()[0]}
               </div>
             )}
           </div>
-          <div class="flex flex-1 flex-col p-6">
-            <h3 class="font-serif text-[1.35rem] leading-snug">{title}</h3>
+          <div class:list={["flex flex-1 flex-col p-6", lead && "md:p-8"]}>
+            {lead && <p class="mb-3 font-mono text-[11px] uppercase tracking-widest text-accent">featured</p>}
+            <h3 class:list={["font-serif leading-snug", lead ? "text-[1.6rem] md:text-3xl" : "text-[1.35rem]"]}>
+              {p.data.title.trim()}
+            </h3>
             <p class="mt-2 text-sm leading-relaxed text-soft">{p.data.summary}</p>
             <div class="mt-auto flex items-baseline justify-between gap-4 pt-5 font-mono text-xs">
               <span class="text-soft">{p.data.tech.join(" / ")}</span>
               {p.data.caseStudy ? (
                 <a href={`/notes/${p.id}`} class="shrink-0 text-accent underline-offset-4 hover:underline">case study →</a>
               ) : p.data.url ? (
-                <a
-                  href={p.data.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="shrink-0 text-accent underline-offset-4 hover:underline"
-                >{p.data.url.includes("github.com") ? "github ↗" : "visit ↗"}</a>
+                <a href={p.data.url} target="_blank" rel="noopener noreferrer" class="shrink-0 text-accent underline-offset-4 hover:underline">
+                  {linkLabel(p.data.url)}
+                </a>
               ) : null}
             </div>
           </div>
@@ -49,4 +80,33 @@ const projects = (await getCollection("projects")).sort(
       );
     })}
   </ul>
+
+  {archive.length > 0 && (
+    <div class="mt-20">
+      <h3 data-reveal class="mb-4 font-mono text-xs uppercase tracking-widest text-soft">
+        Archive <span class="text-accent">({count(archive.length)})</span>
+      </h3>
+      <ul class="border-t border-line">
+        {archive.map((p, i) => (
+          <li data-reveal style={`--i: ${i}`} class="border-b border-line">
+            <div class="grid grid-cols-[3.5rem_1fr_auto] items-baseline gap-x-4 py-5 sm:grid-cols-[4rem_1fr_auto]">
+              <span class="font-mono text-xs text-soft">{p.data.date.getFullYear()}</span>
+              <div class="min-w-0">
+                <p class="font-serif text-lg leading-snug">{p.data.title.trim()}</p>
+                <p class="mt-1 line-clamp-2 max-w-2xl text-sm leading-relaxed text-soft">{p.data.summary}</p>
+                <p class="mt-2 font-mono text-[11px] text-soft">{p.data.tech.join(" / ")}</p>
+              </div>
+              {p.data.caseStudy ? (
+                <a href={`/notes/${p.id}`} class="font-mono text-xs text-accent underline-offset-4 hover:underline">case study →</a>
+              ) : p.data.url ? (
+                <a href={p.data.url} target="_blank" rel="noopener noreferrer" class="font-mono text-xs text-accent underline-offset-4 hover:underline">
+                  {linkLabel(p.data.url)}
+                </a>
+              ) : <span />}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
 </section>
