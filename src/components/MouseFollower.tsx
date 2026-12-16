@@ -1,35 +1,54 @@
 import { useEffect } from "react";
 
-export default function MouseFollower() {
+const EASE = 0.15;
+const SETTLE_PX = 0.1;
+
+/**
+ * Eases the --mouse-x / --mouse-y CSS variables towards the cursor; the
+ * dotted spotlight in index.css reads them. The animation loop only runs
+ * while the spotlight is catching up, and is skipped entirely for users
+ * who prefer reduced motion.
+ */
+export function MouseFollower() {
   useEffect(() => {
-    let mouseX = 0, mouseY = 0;
-    let currentX = 0, currentY = 0;
-    const ease = 0.15;
+    const root = document.documentElement.style;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let target = { x: 0, y: 0 };
+    let current = { x: 0, y: 0 };
+    let frame: number | null = null;
 
-    function onMouseMove(e: MouseEvent) {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-    }
+    const apply = () => {
+      root.setProperty("--mouse-x", `${current.x}px`);
+      root.setProperty("--mouse-y", `${current.y}px`);
+    };
 
-    function animate() {
-      currentX += (mouseX - currentX) * ease;
-      currentY += (mouseY - currentY) * ease;
+    const tick = () => {
+      current = {
+        x: current.x + (target.x - current.x) * EASE,
+        y: current.y + (target.y - current.y) * EASE,
+      };
+      const settled =
+        Math.abs(target.x - current.x) < SETTLE_PX && Math.abs(target.y - current.y) < SETTLE_PX;
+      if (settled) current = { ...target };
+      apply();
+      frame = settled ? null : requestAnimationFrame(tick);
+    };
 
-      document.documentElement.style.setProperty(
-        "--mouse-x",
-        `${currentX}px`
-      );
-      document.documentElement.style.setProperty(
-        "--mouse-y",
-        `${currentY}px`
-      );
-
-      requestAnimationFrame(animate);
-    }
+    const onMouseMove = (e: MouseEvent) => {
+      target = { x: e.clientX, y: e.clientY };
+      if (reduceMotion.matches) {
+        current = { ...target };
+        apply();
+      } else if (frame === null) {
+        frame = requestAnimationFrame(tick);
+      }
+    };
 
     window.addEventListener("mousemove", onMouseMove);
-    animate();
-    return () => window.removeEventListener("mousemove", onMouseMove);
+    return () => {
+      window.removeEventListener("mousemove", onMouseMove);
+      if (frame !== null) cancelAnimationFrame(frame);
+    };
   }, []);
 
   return null;
