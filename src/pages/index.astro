@@ -6,6 +6,7 @@ import Intro from "@/components/Intro.astro";
 import NowPlaying from "@/components/NowPlaying";
 import WorkList from "@/components/WorkList.astro";
 import ProjectGrid from "@/components/ProjectGrid.astro";
+import WritingList from "@/components/WritingList.astro";
 import ClosingFooter from "@/components/ClosingFooter.astro";
 import { getCollection } from "astro:content";
 import { profile } from "@/data/profile";
@@ -43,6 +44,7 @@ const jsonLd = {
       <Intro />
       <WorkList />
       <ProjectGrid />
+      <WritingList />
     </main>
     <ClosingFooter />
   </div>

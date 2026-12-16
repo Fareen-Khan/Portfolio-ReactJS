@@ -1,0 +1,88 @@
+---
+import type { GetStaticPaths } from "astro";
+import { render } from "astro:content";
+import { Image } from "astro:assets";
+import Base from "@/layouts/Base.astro";
+import SiteHeader from "@/components/SiteHeader.astro";
+import ClosingFooter from "@/components/ClosingFooter.astro";
+import Pill from "@/components/Pill.astro";
+import { profile } from "@/data/profile";
+import { getPosts, readingMinutes, formatLongDate } from "@/lib/writing";
+
+export const getStaticPaths = (async () => {
+  const posts = await getPosts();
+  return posts.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, next: posts.length > 1 ? posts[(i + 1) % posts.length] : undefined },
+  }));
+}) satisfies GetStaticPaths;
+
+const { entry, next } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const minutes = readingMinutes(entry.body);
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: data.title,
+  description: data.summary,
+  datePublished: data.date.toISOString(),
+  ...(data.updated && { dateModified: data.updated.toISOString() }),
+  ...(data.tags.length > 0 && { keywords: data.tags.join(", ") }),
+  author: { "@type": "Person", name: profile.name, url: Astro.site?.href },
+};
+---
+
+<Base title={data.title} description={data.summary} image={`/og/writing/${entry.id}.png`} type="article" jsonLd={jsonLd}>
+  <div class="mx-auto max-w-[1040px] px-6">
+    <SiteHeader />
+    <main id="main" class="pb-20 pt-6 md:pt-10">
+      <a href="/writing" class="font-mono text-xs text-soft hover:text-ink">← all writing</a>
+      <article class="mt-8">
+        <header class="max-w-[68ch]">
+          <p class="font-mono text-xs uppercase tracking-widest text-accent">
+            writing{data.draft && " · draft"}
+          </p>
+          <h1 class="mt-3 font-serif text-4xl font-medium leading-tight tracking-tight md:text-5xl">{data.title}</h1>
+          <p class="mt-4 font-serif text-xl italic text-soft">{data.summary}</p>
+          <dl class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-line py-3 font-mono text-xs text-soft">
+            <div class="flex gap-2"><dt class="sr-only">Published</dt><dd><time datetime={data.date.toISOString()}>{formatLongDate(data.date)}</time></dd></div>
+            <div class="flex gap-2"><dt class="sr-only">Reading time</dt><dd>{minutes} min read</dd></div>
+            {data.updated && (
+              <div class="flex gap-2"><dt class="sr-only">Updated</dt><dd>updated <time datetime={data.updated.toISOString()}>{formatLongDate(data.updated)}</time></dd></div>
+            )}
+          </dl>
+          {data.tags.length > 0 && (
+            <ul class="mt-4 flex flex-wrap gap-2">
+              {data.tags.map((t) => <Pill label={t} />)}
+            </ul>
+          )}
+        </header>
+        {data.cover && (
+          <Image
+            src={data.cover}
+            alt=""
+            width={1040}
+            height={520}
+            format="webp"
+            loading="eager"
+            class="mt-10 aspect-[2/1] w-full max-w-[68ch] rounded-xl border border-line object-cover"
+          />
+        )}
+        <div class="prose-notes mt-10">
+          <Content />
+        </div>
+      </article>
+      {next && (
+        <nav class="mt-16 max-w-[68ch] border-t border-line pt-6" aria-label="More writing">
+          <a href={`/writing/${next.id}`} class="group block">
+            <span class="font-mono text-xs text-soft">next post →</span>
+            <span class="mt-1 block font-serif text-xl group-hover:text-accent">{next.data.title}</span>
+          </a>
+        </nav>
+      )}
+    </main>
+    <ClosingFooter />
+  </div>
+</Base>

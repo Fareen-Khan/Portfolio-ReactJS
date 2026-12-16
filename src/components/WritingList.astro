@@ -1,0 +1,33 @@
+---
+import { getPosts, formatLongDate } from "@/lib/writing";
+
+const all = await getPosts();
+const posts = all.slice(0, 3);
+---
+
+{posts.length > 0 && (
+  <section id="writing" class="scroll-mt-6 pb-8 pt-24 md:pt-32">
+    <div data-reveal class="mb-10 flex items-baseline justify-between gap-4">
+      <h2 class="font-serif text-4xl font-normal tracking-tight md:text-5xl">
+        Writing <sup class="align-super font-mono text-xs text-accent">({String(all.length).padStart(2, "0")})</sup>
+      </h2>
+      <a href="/writing" class="font-mono text-xs text-accent underline-offset-4 hover:underline">all writing →</a>
+    </div>
+    <ol>
+      {posts.map((p, i) => (
+        <li data-reveal style={`--i: ${i}`} class="border-t border-line transition-colors hover:bg-card">
+          <a href={`/writing/${p.id}`} class="grid gap-x-6 gap-y-1 px-3 py-6 md:grid-cols-[7rem_1fr]">
+            <span class="font-mono text-xs text-soft md:pt-2">{formatLongDate(p.data.date)}</span>
+            <div>
+              <h3 class="font-serif text-xl">
+                {p.data.title}
+                {p.data.draft && <span class="ml-2 align-middle font-mono text-[11px] uppercase tracking-widest text-accent">draft</span>}
+              </h3>
+              <p class="mt-1 max-w-2xl text-sm leading-relaxed text-soft">{p.data.summary}</p>
+            </div>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
+)}

@@ -20,6 +20,17 @@ Node note: this uses Astro 5 because local Node is 20. Upgrade Node to move to A
 - `src/content/projects/*.md` – one file per project. Frontmatter: `title`, `summary`, `date`, `tech`, optional `url`, `image`, `cover`, `caseStudy`.
 - A résumé link appears automatically if a `public/*resume*.pdf` file exists.
 
+## Writing and the admin editor
+
+Blog posts live in `src/content/writing/<slug>/index.mdoc` (Markdoc, with an optional `cover` image beside it) and are edited in a [Keystatic](https://keystatic.com) admin UI, which also edits projects (`src/content/projects`) and work (`src/content/work`).
+
+- **Local:** run `npm run dev` and open http://localhost:4321/keystatic. Edits write straight to the files; commit them as usual.
+- **Production:** `/keystatic` on the live site, once GitHub mode is set up. Saving commits to the `master` branch of `Fareen-Khan/Portfolio-ReactJS`, which triggers a Vercel redeploy. Create a GitHub App through Keystatic's first-run flow, then add these env vars in Vercel (see `.env.example`): `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET` (random string, 32+ chars), `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG`.
+- Posts with `draft` ticked are hidden in production (shown with a "draft" label in dev). `/rss.xml` lists published posts.
+- Only `/keystatic` and `/api/keystatic` run as serverless functions (Vercel adapter); everything else is prerendered.
+- The first save of an existing project or work file in Keystatic reformats its frontmatter (unquoted strings, block-style `tech` lists, unquoted dates). The values are unchanged.
+- Case studies (`src/content/notes/*.mdx`) are not in the editor because they use imports and custom components; edit them as files.
+
 ## Writing a case study
 
 1. Create `src/content/notes/<slug>.mdx`. The slug becomes the URL: `/notes/<slug>`.

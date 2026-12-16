@@ -5,6 +5,7 @@ import { join } from "node:path";
 import satori from "satori";
 import { Resvg } from "@resvg/resvg-js";
 import { profile } from "@/data/profile";
+import { getPublishedPosts } from "@/lib/writing";
 
 // satori reads TTF/OTF/WOFF (not WOFF2), so use the static Fontsource files.
 const font = (pkg: string, file: string) => readFileSync(join(process.cwd(), "node_modules", "@fontsource", pkg, "files", file));
@@ -23,10 +24,13 @@ type Card = { label: string; title: string; subtitle: string };
 
 export const getStaticPaths = (async () => {
   const notes = await getCollection("notes", ({ data }) => !data.draft);
+  const posts = await getPublishedPosts();
   const cards: [string, Card][] = [
     ["index", { label: "fareen khan", title: profile.name, subtitle: profile.tagline }],
     ["notes", { label: "liner notes", title: "Liner notes", subtitle: "Case studies on the work and projects behind the tracklist." }],
+    ["writing", { label: "writing", title: "Writing", subtitle: "Notes and posts on building software." }],
     ...notes.map((n): [string, Card] => [`notes/${n.id}`, { label: "liner notes", title: n.data.title, subtitle: n.data.summary }]),
+    ...posts.map((p): [string, Card] => [`writing/${p.id}`, { label: "writing", title: p.data.title, subtitle: p.data.summary }]),
   ];
   return cards.map(([slug, card]) => ({ params: { slug }, props: card }));
 }) satisfies GetStaticPaths;
