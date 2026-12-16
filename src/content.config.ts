@@ -1,4 +1,5 @@
-import { defineCollection, reference, z } from "astro:content";
+import { defineCollection, reference } from "astro:content";
+import { z } from "astro/zod";
 import { glob } from "astro/loaders";
 
 const work = defineCollection({
@@ -17,7 +18,7 @@ const projects = defineCollection({
   schema: z.object({
     title: z.string(),
     summary: z.string(),
-    url: z.string().url().optional(),
+    url: z.url().optional(),
     image: z.string().optional(),
     tech: z.array(z.string()).default([]),
     date: z.coerce.date(),
