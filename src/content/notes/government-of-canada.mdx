@@ -1,48 +1,74 @@
 ---
 title: "WeatherCAN, an iOS weather app used by over a million people"
-summary: "What I worked on as a software engineer at the Government of Canada, and how we raised performance, consistency and onboarding speed."
-date: 2024-09-01
+summary: "Rebuilding the Government of Canada's weather app in SwiftUI, and the precipitation radar I'm proudest of."
+date: 2024-08-30
 draft: false
 work: government-of-canada
 role: "Software Engineer"
 stack: ["Swift", "SwiftUI", "Firebase", "Google Maps API", "Figma"]
+links:
+  - label: "WeatherCAN on the App Store"
+    href: "https://apps.apple.com/ca/app/weathercan/id1334221563"
 ---
+
+import { Image } from "astro:assets";
+import radar from "./weathercan/radar.jpg";
+import forecast from "./weathercan/forecast-graph.jpg";
+import alerts from "./weathercan/alerts.jpg";
 
 ## Overview
 
-WeatherCAN is an iOS weather app used by over a million people. I worked on it at the Government of Canada from May 2023 to August 2024, building with Swift and SwiftUI alongside Firebase, the Google Maps API and Figma.
+WeatherCAN is the Government of Canada's iOS weather app, used by over a million people. I worked on it from May 2023 to August 2024, building with Swift and SwiftUI alongside Firebase, the Google Maps API and Figma.
 
-<Todo>Add 1–2 screenshots of the app (a hero image works well here), with a one-line caption each.</Todo>
+<div class="not-prose my-8 grid grid-cols-3 gap-3 sm:gap-5">
+  <figure>
+    <Image src={radar} alt="WeatherCAN map tab showing the precipitation radar over a Google map, with an intensity legend and a timeline scrubber" widths={[240, 480]} sizes="(min-width: 768px) 240px, 30vw" class="rounded-xl border border-line" />
+    <figcaption class="mt-2 font-mono text-[11px] leading-snug text-soft">The precipitation radar, layered over Google Maps.</figcaption>
+  </figure>
+  <figure>
+    <Image src={forecast} alt="WeatherCAN seven-day forecast with day and night columns" widths={[240, 480]} sizes="(min-width: 768px) 240px, 30vw" class="rounded-xl border border-line" />
+    <figcaption class="mt-2 font-mono text-[11px] leading-snug text-soft">The 7-day forecast.</figcaption>
+  </figure>
+  <figure>
+    <Image src={alerts} alt="WeatherCAN current conditions screen with a red rainfall warning banner and a road conditions advisory" widths={[240, 480]} sizes="(min-width: 768px) 240px, 30vw" class="rounded-xl border border-line" />
+    <figcaption class="mt-2 font-mono text-[11px] leading-snug text-soft">Warning and advisory banners.</figcaption>
+  </figure>
+</div>
 
 ## My role
 
-I helped develop most of the features on the app. Beyond feature work, I set clear design and code guidelines for the team.
+We were a team of about five. Most of the time I worked on my own, with a senior developer reviewing my code. I owned:
 
-<Todo>Optional margin note in your own words, e.g. which part of this work you are proudest of.</Todo>
+- the precipitation radar
+- the forecast graphs
+- the forecast outlooks
+- the informational and advisory banners
+- most of the UI rework
 
-<Todo>Describe team size, who you worked with (design, QA, product) and which features you personally owned. Only add what you are comfortable making public.</Todo>
+Beyond feature work, I set design and code guidelines for the team.
 
 ## The problem
 
-<Todo>What was wrong or missing before you joined the effort? Describe the state of performance, design consistency and onboarding for new developers in your own words.</Todo>
+When I joined, the app was old and outdated. The UI looked dated, the components weren't consistent, and it didn't feel responsive. So I rebuilt the whole app in SwiftUI, with a new UI, better components, better performance and new features.
 
-## What I built and the key decisions
+## The radar
 
-Two threads ran through the work:
+<MarginNote>the part I'm proudest of</MarginNote>
 
-- **Optimizing features.** I tuned existing features to improve overall performance by about 20%.
-- **Standardizing design and code.** I standardized the design and wrote the design and code guidelines that kept the team on the same page and let new developers onboard twice as fast.
+The radar was the hardest feature I worked on, and the one I'm proudest of. Our APIs delivered precipitation data as images. I rendered chunks of those images on top of a Google map, so the app had to keep two things in step:
 
-<Todo>Which architecture or design decision mattered most, and why? Add the alternatives you considered. A short code or Figma snippet would help here.</Todo>
+- **Alignment:** every chunk of the precipitation image had to land in the right place on the map, at every zoom level and as the map moved.
+- **Timing:** as the radar animated through time, the precipitation frames and the map had to stay in sync, so what you saw matched the timeline.
 
 ## Results
 
 - Overall performance improved by about 20%.
-- Active users climbed by around 15%.
-- New developers onboarded twice as fast.
+- Active users grew by around 15%.
+- New developers onboarded twice as fast, thanks to the design and code guidelines.
 
-<Todo>How were these figures measured, and over what period? Add a sentence of context, or remove a number you can't stand behind.</Todo>
+People loved the new UI, and the app felt much more responsive and modern. A/B testing showed us where to keep improving for specific groups of users.
 
 ## What I'd do differently
 
-<Todo>One or two honest reflections: something you'd change about the approach, tooling or process.</Todo>
+- **Plan more before building.** There was a lot of back and forth and rework that more planning up front would have avoided.
+- **Use AI tools.** With the AI coding tools available now, the same work would take a fraction of the time.
