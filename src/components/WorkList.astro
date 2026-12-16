@@ -1,0 +1,53 @@
+---
+import { getCollection, render } from "astro:content";
+import Pill from "./Pill.astro";
+import { formatDuration, formatMonthYear, monthsBetween } from "@/lib/format";
+
+const jobs = (await getCollection("work")).sort(
+  (a, b) => b.data.startDate.getTime() - a.data.startDate.getTime(),
+);
+const rows = await Promise.all(
+  jobs.map(async (entry, i) => {
+    const { Content } = await render(entry);
+    const { startDate, endDate } = entry.data;
+    return {
+      entry,
+      Content,
+      track: String(i + 1).padStart(2, "0"),
+      length: endDate ? formatDuration(startDate, endDate) : `${formatMonthYear(startDate)} — now`,
+    };
+  }),
+);
+// Time actually spent in roles (gaps between jobs don't count).
+const totalMonths = jobs.reduce(
+  (sum, j) => sum + monthsBetween(j.data.startDate, j.data.endDate ?? new Date()),
+  0,
+);
+const years = Math.max(1, Math.round(totalMonths / 12));
+---
+
+<section id="work" class="scroll-mt-6 pb-20">
+  <div class="mb-6 flex items-baseline justify-between gap-4">
+    <div class="flex items-baseline gap-4">
+      <h2 class="font-serif text-3xl font-medium whitespace-nowrap">Side A · Work</h2>
+      <span class="hidden font-hand text-xl text-accent sm:inline" aria-hidden="true">newest first ↓</span>
+    </div>
+    <span class="font-mono text-xs text-soft">{rows.length} tracks · {years} yrs</span>
+  </div>
+  <ol>
+    {rows.map(({ entry, Content, track, length }) => (
+      <li class="grid gap-x-6 gap-y-2 border-t border-line px-3 py-6 transition-colors hover:bg-card md:grid-cols-[3rem_1fr_auto]">
+        <span class="font-mono text-xs text-soft md:pt-2">{track}</span>
+        <div>
+          <h3 class="font-serif text-xl">{entry.data.company.trim()}</h3>
+          <p class="font-serif italic text-soft">{entry.data.role.trim()}</p>
+          <div class="mt-3 max-w-2xl space-y-3 text-sm leading-relaxed text-soft"><Content /></div>
+          <ul class="mt-4 flex flex-wrap gap-2">
+            {entry.data.tech.map((t) => <Pill label={t} />)}
+          </ul>
+        </div>
+        <span class="font-mono text-xs text-soft md:pt-2 md:text-right">{length}</span>
+      </li>
+    ))}
+  </ol>
+</section>

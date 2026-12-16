@@ -1,0 +1,13 @@
+---
+import ThemeToggle from "./ThemeToggle";
+import { profile } from "@/data/profile";
+---
+
+<header class="flex items-center justify-between py-6">
+  <span class="font-mono text-xs text-soft">{profile.name.toLowerCase()} · liner notes</span>
+  <nav class="flex items-center gap-5 text-sm" aria-label="Sections">
+    <a href="#work" class="text-soft hover:text-ink">Work</a>
+    <a href="#projects" class="text-soft hover:text-ink">Projects</a>
+    <ThemeToggle client:load />
+  </nav>
+</header>

@@ -1,19 +1,26 @@
 import { useEffect, useState } from "react";
-import type { Track } from "@/lib/types";
+import type { NowPlayingState, RecentTrack, Track } from "@/lib/types";
 
 const POLL_MS = 5000;
+const RECENT_COUNT = 3;
 
 type StatsFmTrack = {
   name?: string;
   artists?: { name?: string }[];
   albums?: { name?: string; image?: string }[];
+  durationMs?: number;
   externalIds?: { spotify?: string[] };
 };
 
-async function getJson(url: string, signal: AbortSignal) {
+type CurrentResponse = {
+  item?: { isPlaying?: boolean; progressMs?: number; track?: StatsFmTrack };
+};
+type RecentResponse = { items?: { track?: StatsFmTrack }[] };
+
+async function getJson<T>(url: string, signal: AbortSignal): Promise<T> {
   const res = await fetch(url, { signal });
   if (!res.ok) throw new Error(`${res.status} ${res.statusText} for ${url}`);
-  return res.json();
+  return res.json() as Promise<T>;
 }
 
 function toTrack(t: StatsFmTrack | undefined, isPlaying: boolean): Track | null {
@@ -29,12 +36,40 @@ function toTrack(t: StatsFmTrack | undefined, isPlaying: boolean): Track | null 
   };
 }
 
+/** The first few distinct tracks that are not the one being shown. */
+function pickRecent(items: RecentResponse["items"], shown: Track): RecentTrack[] {
+  const seen = new Set([`${shown.title}|${shown.artist}`]);
+  const out: RecentTrack[] = [];
+  for (const item of items ?? []) {
+    const t = item.track;
+    const title = t?.name;
+    if (!title) continue;
+    const artist = t.artists?.[0]?.name ?? "Unknown artist";
+    const key = `${title}|${artist}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ title, artist });
+    if (out.length === RECENT_COUNT) break;
+  }
+  return out;
+}
+
+const INITIAL: NowPlayingState = {
+  track: null,
+  recent: [],
+  progressMs: null,
+  durationMs: null,
+  fetchedAt: 0,
+  settled: false,
+};
+
 /**
- * The user's current (or most recent) track from stats.fm. Polls while the
- * tab is visible; on a failed request it keeps showing the last good track.
+ * The user's current (or most recent) track from stats.fm, plus recent
+ * history and playback progress. Polls while the tab is visible; on a failed
+ * request it keeps showing the last good data.
  */
-export function useNowPlaying(user: string): Track | null {
-  const [track, setTrack] = useState<Track | null>(null);
+export function useNowPlaying(user: string): NowPlayingState {
+  const [state, setState] = useState<NowPlayingState>(INITIAL);
 
   useEffect(() => {
     const base = `https://api.stats.fm/api/v1/users/${encodeURIComponent(user)}/streams`;
@@ -46,15 +81,34 @@ export function useNowPlaying(user: string): Track | null {
       controller = new AbortController();
       const { signal } = controller;
       try {
-        const current = await getJson(`${base}/current`, signal);
-        const isPlaying: boolean = current.item?.isPlaying ?? false;
-        const raw: StatsFmTrack | undefined = isPlaying
-          ? current.item?.track
-          : (await getJson(`${base}/recent`, signal)).items?.[0]?.track;
-        const next = toTrack(raw, isPlaying);
-        if (next) setTrack(next);
+        const [current, recent] = await Promise.all([
+          getJson<CurrentResponse>(`${base}/current`, signal),
+          getJson<RecentResponse>(`${base}/recent?limit=10`, signal),
+        ]);
+        const isPlaying = current.item?.isPlaying ?? false;
+        const raw = isPlaying ? current.item?.track : recent.items?.[0]?.track;
+        const track = toTrack(raw, isPlaying);
+        if (!track) {
+          setState((s) => ({ ...s, settled: true }));
+          return;
+        }
+        const progress = current.item?.progressMs;
+        const duration = raw?.durationMs;
+        const hasProgress =
+          isPlaying && typeof progress === "number" && typeof duration === "number" && duration > 0;
+        setState({
+          track,
+          // When not playing, the newest recent item is the track itself.
+          recent: pickRecent(recent.items, track),
+          progressMs: hasProgress ? progress : null,
+          durationMs: hasProgress ? duration : null,
+          fetchedAt: Date.now(),
+          settled: true,
+        });
       } catch (error) {
-        if (!signal.aborted) console.error("Error fetching stats.fm data:", error);
+        if (signal.aborted) return;
+        console.error("Error fetching stats.fm data:", error);
+        setState((s) => (s.settled ? s : { ...s, settled: true }));
       }
     }
 
@@ -80,5 +134,5 @@ export function useNowPlaying(user: string): Track | null {
     };
   }, [user]);
 
-  return track;
+  return state;
 }
