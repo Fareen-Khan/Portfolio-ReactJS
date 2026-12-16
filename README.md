@@ -1,45 +1,6 @@
-# Fareen Khan – Portfolio Website
+# Fareen Khan – Portfolio
 
-A single-page, dark-mode portfolio built with React, Vite, TypeScript and Tailwind CSS. It features a sticky sidebar, scrollable main content, a custom mouse spotlight effect, and live “Now Playing” data pulled from the Stats.fm API.
-
----
-
-## Table of Contents
-
-- [Features](#features)  
-- [Tech Stack](#tech-stack)  
-
----
-
-## Features
-
-- **Responsive Design**  
-  On small screens everything stacks vertically; on large screens you get a two-column layout with a sticky sidebar and independently scrollable content.
-
-- **Dark Mode**  
-  Dark theme enabled by default, with CSS custom properties for easy theming.
-
-- **Spotify Now-Playing**  
-  Fetches your current or most-recent track from the Stats.fm API and refreshes every few seconds while the tab is visible.
-
-- **Dynamic Projects & Work**  
-  Pulls project and work entries from Firestore, ordered newest → oldest.
-
-- **Custom Mouse Spotlight**  
-  A radial “spotlight” follows your cursor, revealing a dotted background pattern.
-
----
-
-## Tech Stack
-
-- **Framework:** Vite + React + TypeScript  
-- **Styling:** Tailwind CSS + shadcn/ui components  
-- **State & Data:** Firestore (Firebase) for Projects & Work; Stats.fm API for Spotify  
-- **Build & Deploy:** Vercel (or any static-hosting)  
-- **Animations & Effects:** CSS custom properties, React hooks
-
-
----
+A single-page portfolio: a full-screen landing with a particle-rendered name (canvas, vanilla TS), then intro, work, selected projects and a closing footer, with scroll-reveal animations and CSS cross-document page transitions. Built with **Astro 5**, React islands (theme toggle and a small fixed "now playing" pill from the stats.fm API) and **Tailwind CSS v4**. Dark by default, light theme opt-in. No database and no `.env` needed.
 
 ## Running locally
 
@@ -48,36 +9,35 @@ npm install
 npm run dev
 ```
 
-Create a `.env` file in the project root with your Firebase web config:
+Scripts: `npm run build` (type-checks with `astro check`, then builds to `dist/`), `npm run preview`, `npm run lint`.
 
-```
-VITE_FIREBASE_API_KEY=
-VITE_FIREBASE_AUTH_DOMAIN=
-VITE_FIREBASE_PROJECT_ID=
-VITE_FIREBASE_STORAGE_BUCKET=
-VITE_FIREBASE_MESSAGING_SENDER_ID=
-VITE_FIREBASE_APP_ID=
-```
+Node note: this uses Astro 5 because local Node is 20. Upgrade Node to move to Astro 6+.
 
-Other scripts: `npm run build`, `npm run lint`, `npm run preview`.
+## Editing content
 
-## Project structure
+- `src/data/profile.ts` – name, tagline, intro, social links, stats.fm username.
+- `src/content/work/*.md` – one file per job. Frontmatter: `company`, `role`, `startDate`, optional `endDate` (omit for the current job), `tech`. The Markdown body is the description.
+- `src/content/projects/*.md` – one file per project. Frontmatter: `title`, `summary`, `date`, `tech`, optional `url`, `image`, `cover`, `caseStudy`.
+- A résumé link appears automatically if a `public/*resume*.pdf` file exists.
+
+## Writing a case study
+
+1. Create `src/content/notes/<slug>.mdx`. The slug becomes the URL: `/notes/<slug>`.
+2. Frontmatter: `title`, `summary`, `date`, optional `draft` (default `false`; drafts only show in dev), `project` (a slug from `src/content/projects`), `work` (a slug from `src/content/work`), `role`, `stack`, `links` (`- label` / `href`) and `cover`.
+3. Write the body in Markdown. Two components are available without imports:
+   - `<MarginNote>short aside</MarginNote>` renders a handwritten note in the right margin on large screens, inline on mobile.
+   - `<Todo>what to fill in</Todo>` renders a dashed "to fill in" box in `npm run dev` only. It renders nothing in production builds, so you can leave prompts in while drafting. Search for `<Todo>` before publishing.
+4. For a project, set `caseStudy: true` in its Markdown so its card shows "case study →". A work entry links to its note automatically when the note sets `work`.
+
+## Structure
 
 ```
 src/
-  data/profile.ts         name, title, links, bio, stats.fm user — edit content here
-  components/
-    Sidebar.tsx           name, social links, now-playing
-    NowPlaying.tsx        stats.fm "now playing" card
-    MouseFollower.tsx     drives the cursor spotlight CSS variables
-    SurfaceCard.tsx       shared hover card
-    TechBadges.tsx        shared tech/language badges
-    sections/             Bio, Work, Projects
-    ui/                   shadcn/ui primitives
-  hooks/
-    useFirestoreCollection.ts   typed Firestore fetch with loading/error state
-    useNowPlaying.ts            stats.fm polling (pauses when tab is hidden)
-  lib/                    firebase setup, Firestore converters, types, formatting
+  components/   Astro components (ParticleName is the landing visual) plus the React islands (NowPlaying, ThemeToggle)
+  content/      work, projects, notes (Markdown)
+  hooks/        useNowPlaying (stats.fm polling, pauses when the tab is hidden)
+  layouts/      Base.astro (head, SEO, theme init)
+  lib/          types, date formatting, résumé lookup
+  scripts/      reveal.ts (scroll-reveal observer)
+  styles/       global.css (theme tokens, fonts)
 ```
-
-Firestore collections: `work` (ordered by `start_date`) and `portfolio` (ordered by `created_at`).

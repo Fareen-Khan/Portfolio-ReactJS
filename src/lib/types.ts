@@ -1,27 +1,19 @@
-export type Job = {
-  id: string;
-  company: string;
-  role: string;
-  startDate: Date;
-  endDate?: Date;
-  description: string;
-  languages: string[];
-};
-
-export type Project = {
-  id: string;
-  title: string;
-  description: string;
-  url?: string;
-  imageUrl?: string;
-  languages: string[];
-};
-
 export type Track = {
   title: string;
   artist: string;
   album: string;
   imageUrl: string;
-  link: string;
+  /** Spotify URL, when the stream carries a Spotify ID. */
+  link: string | null;
   isPlaying: boolean;
+};
+
+export type RecentTrack = {
+  title: string;
+  artist: string;
+  imageUrl: string;
+  /** Spotify URL, when the stream carries a Spotify ID. */
+  link: string | null;
+  /** Epoch ms the stream ended. */
+  playedAt: number;
 };

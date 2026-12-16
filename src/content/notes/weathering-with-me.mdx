@@ -1,0 +1,75 @@
+---
+title: "Weathering With Me, outfits that follow the forecast"
+summary: "A solo React Native app that builds outfits from my own wardrobe based on the weather, and what I learned from a project I didn't finish."
+date: 2025-06-02
+draft: false
+project: weathering-with-me
+role: "Solo project"
+stack: ["TypeScript", "React Native", "Expo", "SQLite", "OpenWeatherMap"]
+links:
+  - label: "Source on GitHub"
+    href: "https://github.com/Fareen-Khan/WeatheringWithMe"
+---
+
+import { Image } from "astro:assets";
+import home from "./weathering-with-me/home.jpg";
+import wardrobe from "./weathering-with-me/wardrobe.jpg";
+
+## Overview
+
+Weathering With Me is a React Native app, built with TypeScript and Expo, that suggests outfits from clothes I actually own, based on the current weather.
+
+<div class="not-prose my-8 grid grid-cols-2 gap-4 sm:max-w-md sm:gap-6">
+  <figure>
+    <Image src={home} alt="Suggested outfit sheet over the weather screen for Toronto at 15°C, showing a shirt, pants, shoes and headwear from the wardrobe" widths={[260, 520]} sizes="(min-width: 640px) 220px, 45vw" class="rounded-xl border border-line" />
+    <figcaption class="mt-2 font-mono text-[11px] leading-snug text-soft">A suggested outfit for 15°C in Toronto.</figcaption>
+  </figure>
+  <figure>
+    <Image src={wardrobe} alt="Wardrobe screen with a grid of clothing photos and an add button" widths={[260, 520]} sizes="(min-width: 640px) 220px, 45vw" class="rounded-xl border border-line" />
+    <figcaption class="mt-2 font-mono text-[11px] leading-snug text-soft">The wardrobe, built from photos of my own clothes.</figcaption>
+  </figure>
+</div>
+
+## My role
+
+This was a solo project. I owned everything: the idea, the design, the data model, the weather integration and the app itself.
+
+## The problem
+
+What I wear changes with the weather, and sometimes I just want to change things up. Weather apps tell you the temperature, but not what to wear from the clothes you have. By cataloguing my outfits and checking the weather, the app could put together real outfits from my own wardrobe.
+
+## What I built and the key decisions
+
+<MarginNote>the data structure mattered most</MarginNote>
+
+**The data structure mattered most**, because a wardrobe can grow into a lot of data. Each clothing item is stored once with its photo and type, and tags live in their own table. A join table links items to tags, so one item can carry many tags and the app can quickly fetch everything with a given tag. It's all stored locally in SQLite on the device.
+
+```sql
+clothingItems (id, type, imageUri, createdAt, updatedAt)
+tags          (id, name UNIQUE)
+itemTags      (itemId, tagId)  -- many-to-many
+```
+
+**Weather** comes from OpenWeatherMap: current conditions and the next 24 hours of forecasts, plus its geocoding API for searching cities.
+
+**Picking an outfit** maps the "feels like" temperature to a season tag, then picks a shirt, pants, shoes and headwear tagged with that season:
+
+```ts
+function getSeasonByTemp(temp: number) {
+  if (temp < 8) return "Winter";  // chilly, needs heavy layers
+  if (temp < 15) return "Fall";   // cool → light jacket or sweater
+  if (temp < 22) return "Spring"; // mild → long sleeves or light top
+  return "Summer";                // warm/hot → short sleeves
+}
+```
+
+So at 15°C, as in the screenshot, the app picks a random item of each type tagged "Spring".
+
+## Results
+
+Honestly, I'd call it a fail as a product. I did use it, but I stopped working on it because I couldn't find the time alongside work. As a learning project it was a success: I learned a lot about app architecture from it.
+
+## What I'd do differently
+
+- **Better UI design.** Looking back at it now, the design doesn't hold up.
+- **Plan the architecture first,** and research the available services more before choosing them.

@@ -1,0 +1,345 @@
+---
+import { profile } from "@/data/profile";
+
+interface Props {
+  /** Text lines the particles spell, top to bottom. */
+  lines?: string[];
+  /** Accessible heading text for the page's h1 (the canvas itself is decorative). */
+  heading?: string;
+  /** Classes for the stage; controls how tall the block is. */
+  class?: string;
+}
+const { lines = ["Fareen", "Khan."], heading = profile.name, class: className = "min-h-[22rem] flex-1" } = Astro.props;
+---
+
+<div id="particle-stage" class:list={["relative", className]} data-lines={JSON.stringify(lines)}>
+  <h1 class="landing-h1" aria-label={heading}>{lines.join(" ")}</h1>
+  <canvas id="particle-canvas" aria-hidden="true" class="absolute inset-0 size-full touch-pan-y"></canvas>
+</div>
+
+<style>
+  /* No-JS / canvas-failure fallback: the real heading, set large in the same spot. */
+  .landing-h1 {
+    position: absolute;
+    bottom: 4rem;
+    left: max(1.5rem, calc((100vw - 1040px) / 2 + 1.5rem));
+    width: min-content;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(3.5rem, 24vw, 280px);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+  }
+  /* Canvas active: keep the heading for assistive tech and search only. */
+  :global(html.js:not(.no-canvas)) .landing-h1 {
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>
+
+<script>
+  const DESKTOP_MIN = 640;
+  const MAX_PARTICLES = 6000;
+  const STIFFNESS = 0.06;
+  const DAMPING = 0.82;
+  const POINTER_RADIUS = 90;
+  const POINTER_STRENGTH = 4.5;
+  const INTRO_MS = 1200;
+  const SIZE = 2;
+
+  const stage = document.getElementById("particle-stage") as HTMLElement | null;
+  const canvas = document.getElementById("particle-canvas") as HTMLCanvasElement | null;
+  const landing = document.getElementById("landing");
+  const ctx = canvas?.getContext("2d");
+  const root = document.documentElement;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function fallback() {
+    root.classList.add("no-canvas");
+  }
+
+  // Deterministic 0..1 hash so colours stay stable across resizes.
+  const hash = (i: number) => (Math.imul(i + 1, 2654435761) >>> 0) / 4294967296;
+  const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+
+  async function init() {
+    if (!stage || !canvas || !ctx) return fallback();
+    try {
+      await Promise.race([
+        document.fonts ? document.fonts.load('400 100px "Fraunces"') : Promise.reject(new Error("no font API")),
+        new Promise((_, reject) => setTimeout(() => reject(new Error("font timeout")), 3000)),
+      ]);
+    } catch {
+      return fallback();
+    }
+
+    let w = 0;
+    let h = 0;
+    let dpr = 1;
+    let count = 0;
+    let x = new Float32Array(0);
+    let y = new Float32Array(0);
+    let vx = new Float32Array(0);
+    let vy = new Float32Array(0);
+    let tx = new Float32Array(0);
+    let ty = new Float32Array(0);
+    let sx = new Float32Array(0);
+    let sy = new Float32Array(0);
+    let accent = new Uint8Array(0);
+    let ink = "#fff";
+    let accentColor = "#f60";
+    let pointer: { x: number; y: number } | null = null;
+    let radius = POINTER_RADIUS;
+    let releaseTimer = 0;
+    const hint = document.getElementById("particle-hint");
+    let introStart = 0;
+    let intro = false;
+    let raf = 0;
+    let onScreen = true;
+
+    function readColors() {
+      const cs = getComputedStyle(root);
+      ink = cs.getPropertyValue("--ink").trim() || ink;
+      accentColor = cs.getPropertyValue("--accent").trim() || accentColor;
+    }
+
+    function build() {
+      const rect = stage!.getBoundingClientRect();
+      w = Math.max(1, Math.round(rect.width));
+      h = Math.max(1, Math.round(rect.height));
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas!.width = Math.round(w * dpr);
+      canvas!.height = Math.round(h * dpr);
+
+      const mobile = w < DESKTOP_MIN;
+      const padX = Math.max(24, (w - 1040) / 2 + 24);
+      const padBottom = 64;
+      const availW = w - padX - 24;
+
+      const off = document.createElement("canvas");
+      off.width = w;
+      off.height = h;
+      const o = off.getContext("2d", { willReadFrequently: true })!;
+      const lines: string[] = JSON.parse(stage!.dataset.lines ?? "[]");
+
+      // Big on desktop, but never taller than ~70% of the landing.
+      let font = Math.min(mobile ? w * 0.26 : w * 0.24, 280, (h * 0.7) / (lines.length * 0.95));
+      const setFont = () => (o.font = `400 ${font}px "Fraunces", Georgia, serif`);
+      setFont();
+      const widest = Math.max(...lines.map((l) => o.measureText(l).width));
+      if (widest > availW) {
+        font *= availW / widest;
+        setFont();
+      }
+      const lineH = font * 0.95;
+      const blockTop = h - padBottom - lineH * lines.length;
+      o.textBaseline = "alphabetic";
+      o.fillStyle = "#000";
+      lines.forEach((l, i) => o.fillText(l, padX, blockTop + lineH * i + font * 0.78));
+
+      const x0 = Math.max(0, Math.floor(padX - 8));
+      const y0 = Math.max(0, Math.floor(blockTop - 8));
+      const rw = Math.min(w - x0, Math.ceil(availW + 16));
+      const rh = Math.min(h - y0, Math.ceil(lineH * lines.length + 16));
+      const data = o.getImageData(x0, y0, rw, rh).data;
+
+      let step = mobile ? 3.5 : 4.5;
+      let pts: number[] = [];
+      for (;;) {
+        pts = [];
+        for (let py = step / 2; py < rh; py += step) {
+          for (let px = step / 2; px < rw; px += step) {
+            if (data[((py | 0) * rw + (px | 0)) * 4 + 3] > 128) pts.push(x0 + px, y0 + py);
+          }
+        }
+        if (pts.length / 2 <= MAX_PARTICLES) break;
+        step *= 1.1;
+      }
+
+      count = pts.length / 2;
+      x = new Float32Array(count);
+      y = new Float32Array(count);
+      vx = new Float32Array(count);
+      vy = new Float32Array(count);
+      tx = new Float32Array(count);
+      ty = new Float32Array(count);
+      sx = new Float32Array(count);
+      sy = new Float32Array(count);
+      accent = new Uint8Array(count);
+      for (let i = 0; i < count; i++) {
+        const j = (hash(i + 7) - 0.5) * step * 0.5;
+        const k = (hash(i + 91) - 0.5) * step * 0.5;
+        tx[i] = pts[i * 2] + j;
+        ty[i] = pts[i * 2 + 1] + k;
+        accent[i] = hash(i) < 0.1 ? 1 : 0;
+        x[i] = tx[i];
+        y[i] = ty[i];
+      }
+    }
+
+    function draw() {
+      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx!.clearRect(0, 0, w, h);
+      for (let pass = 0; pass < 2; pass++) {
+        ctx!.fillStyle = pass ? accentColor : ink;
+        for (let i = 0; i < count; i++) {
+          if (accent[i] === pass) ctx!.fillRect(x[i] - SIZE / 2, y[i] - SIZE / 2, SIZE, SIZE);
+        }
+      }
+    }
+
+    function startIntro() {
+      for (let i = 0; i < count; i++) {
+        sx[i] = Math.random() * w;
+        sy[i] = Math.random() * h;
+        x[i] = sx[i];
+        y[i] = sy[i];
+      }
+      intro = true;
+      introStart = performance.now();
+    }
+
+    function tick(now: number) {
+      raf = 0;
+      if (!onScreen || document.hidden) return;
+
+      if (intro) {
+        const t = now - introStart;
+        // Each particle gets a small deterministic delay so the name resolves in a wave.
+        const lag = INTRO_MS * 0.25;
+        const dur = INTRO_MS - lag;
+        for (let i = 0; i < count; i++) {
+          const p = Math.min(1, Math.max(0, (t - hash(i + 33) * lag) / dur));
+          const e = ease(p);
+          x[i] = sx[i] + (tx[i] - sx[i]) * e;
+          y[i] = sy[i] + (ty[i] - sy[i]) * e;
+        }
+        draw();
+        if (t >= INTRO_MS) {
+          intro = false;
+          for (let i = 0; i < count; i++) {
+            x[i] = tx[i];
+            y[i] = ty[i];
+          }
+        }
+        raf = requestAnimationFrame(tick);
+        return;
+      }
+
+      let maxV = 0;
+      let maxD = 0;
+      const R2 = radius * radius;
+      for (let i = 0; i < count; i++) {
+        let ax = (tx[i] - x[i]) * STIFFNESS;
+        let ay = (ty[i] - y[i]) * STIFFNESS;
+        if (pointer) {
+          const dx = x[i] - pointer.x;
+          const dy = y[i] - pointer.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < R2) {
+            const d = Math.sqrt(d2) || 1;
+            const f = (1 - d / radius) * POINTER_STRENGTH;
+            ax += (dx / d) * f;
+            ay += (dy / d) * f;
+          }
+        }
+        vx[i] = (vx[i] + ax) * DAMPING;
+        vy[i] = (vy[i] + ay) * DAMPING;
+        x[i] += vx[i];
+        y[i] += vy[i];
+        const v = Math.abs(vx[i]) + Math.abs(vy[i]);
+        if (v > maxV) maxV = v;
+        const dd = Math.abs(tx[i] - x[i]) + Math.abs(ty[i] - y[i]);
+        if (dd > maxD) maxD = dd;
+      }
+      draw();
+      // Rest once everything has stopped: home with the pointer away, or in
+      // equilibrium around a stationary pointer. Pointer movement restarts it.
+      if (maxV < 0.03 && (maxD < 0.15 || pointer)) {
+        if (!pointer) {
+          x.set(tx);
+          y.set(ty);
+          draw();
+        }
+        return;
+      }
+      raf = requestAnimationFrame(tick);
+    }
+
+    function wake() {
+      if (!raf && onScreen && !document.hidden) raf = requestAnimationFrame(tick);
+    }
+
+    function setPointer(e: PointerEvent) {
+      const r = canvas!.getBoundingClientRect();
+      clearTimeout(releaseTimer);
+      pointer = { x: e.clientX - r.left, y: e.clientY - r.top };
+      // A fingertip is wider than a cursor, so give touch a larger push.
+      radius = e.pointerType === "mouse" ? POINTER_RADIUS : POINTER_RADIUS * 1.6;
+      hint?.classList.add("is-used");
+      wake();
+    }
+    function clearPointer() {
+      clearTimeout(releaseTimer);
+      pointer = null;
+      wake();
+    }
+    // A tap lifts before the next frame, so hold touch pointers briefly to let the scatter play.
+    function releasePointer(e: PointerEvent) {
+      if (e.pointerType === "mouse") return clearPointer();
+      clearTimeout(releaseTimer);
+      releaseTimer = window.setTimeout(clearPointer, 300);
+    }
+
+    readColors();
+    build();
+    if (reduced) {
+      draw();
+    } else {
+      startIntro();
+      wake();
+      canvas.addEventListener("pointermove", setPointer);
+      canvas.addEventListener("pointerdown", setPointer);
+      canvas.addEventListener("pointerleave", releasePointer);
+      canvas.addEventListener("pointerup", releasePointer);
+      canvas.addEventListener("pointercancel", clearPointer);
+      document.addEventListener("visibilitychange", wake);
+      if (landing && "IntersectionObserver" in window) {
+        new IntersectionObserver(([entry]) => {
+          onScreen = entry.isIntersecting;
+          if (onScreen) wake();
+        }).observe(landing);
+      }
+    }
+
+    // Rebuild targets when the stage size changes (debounced).
+    let timer = 0;
+    let lastW = w;
+    let lastH = h;
+    window.addEventListener("resize", () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const r = stage.getBoundingClientRect();
+        if (Math.round(r.width) === lastW && Math.round(r.height) === lastH) return;
+        build();
+        lastW = w;
+        lastH = h;
+        intro = false;
+        pointer = null;
+        draw();
+      }, 150);
+    });
+
+    // Theme switch: re-read the colour tokens and repaint.
+    new MutationObserver(() => {
+      readColors();
+      draw();
+      wake();
+    }).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+  }
+
+  init().catch(fallback);
+</script>

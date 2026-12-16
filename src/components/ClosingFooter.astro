@@ -1,0 +1,31 @@
+---
+import { profile } from "@/data/profile";
+import { resumeHref } from "@/lib/resume";
+
+const year = new Date().getFullYear();
+const links = [
+  ...profile.socials.map((s) => ({ label: s.label, href: s.href, external: true })),
+  ...(resumeHref ? [{ label: "Résumé", href: resumeHref, external: false }] : []),
+];
+---
+
+<footer class="pb-8 pt-24 md:pt-32">
+  <p data-reveal class="font-serif font-normal leading-[1.05] tracking-tight" style="font-size: clamp(2.5rem, 8vw, 6rem)">
+    Let's build something.
+  </p>
+  <ul data-reveal style="--i: 1" class="mt-8 flex flex-wrap gap-x-8 gap-y-2 font-mono text-sm">
+    {links.map((l) => (
+      <li>
+        <a
+          href={l.href}
+          class="underline decoration-accent decoration-2 underline-offset-4 hover:text-accent"
+          {...(l.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+        >{l.label}{l.external ? " ↗" : ""}</a>
+      </li>
+    ))}
+  </ul>
+  <div class="mt-16 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6 font-mono text-xs text-soft">
+    <span>© {year} {profile.name}</span>
+    <span>built with <a href="https://astro.build" class="underline underline-offset-4 hover:text-ink">Astro</a></span>
+  </div>
+</footer>

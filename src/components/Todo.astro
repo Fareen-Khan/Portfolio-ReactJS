@@ -1,0 +1,11 @@
+---
+// Owner-only prompt for content that still needs filling in. Renders in dev, nothing in production.
+const show = import.meta.env.DEV;
+---
+
+{show && (
+  <div class="todo-box">
+    <span class="todo-label">to fill in</span>
+    <div><slot /></div>
+  </div>
+)}

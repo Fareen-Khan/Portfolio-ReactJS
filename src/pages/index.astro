@@ -1,0 +1,50 @@
+---
+import Base from "@/layouts/Base.astro";
+import SiteHeader from "@/components/SiteHeader.astro";
+import ParticleName from "@/components/ParticleName.astro";
+import Intro from "@/components/Intro.astro";
+import NowPlaying from "@/components/NowPlaying";
+import WorkList from "@/components/WorkList.astro";
+import ProjectGrid from "@/components/ProjectGrid.astro";
+import ClosingFooter from "@/components/ClosingFooter.astro";
+import { getCollection } from "astro:content";
+import { profile } from "@/data/profile";
+
+const current = (await getCollection("work")).find((w) => !w.data.endDate);
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: profile.name,
+  jobTitle: profile.title,
+  url: Astro.site?.href,
+  sameAs: profile.socials.map((s) => s.href),
+  ...(current && { worksFor: { "@type": "Organization", name: current.data.company.trim() } }),
+};
+---
+
+<Base jsonLd={jsonLd}>
+  <section id="landing" class="relative flex min-h-svh flex-col">
+    <div class="mx-auto w-full max-w-[1040px] px-6">
+      <SiteHeader />
+    </div>
+    <ParticleName />
+    <div class="pointer-events-none absolute inset-x-0 bottom-6" aria-hidden="true">
+      <div class="mx-auto flex max-w-[1040px] items-baseline justify-between gap-4 px-6">
+        <span id="particle-hint" class="particle-hint font-mono text-xs text-soft">
+          <span class="hint-hover">move your cursor</span>
+          <span class="hint-touch">tap the name</span>
+        </span>
+        <span class="scroll-cue inline-block font-mono text-xs text-soft">scroll ↓</span>
+      </div>
+    </div>
+  </section>
+  <div class="mx-auto max-w-[1040px] px-6">
+    <main id="main">
+      <Intro />
+      <WorkList />
+      <ProjectGrid />
+    </main>
+    <ClosingFooter />
+  </div>
+  <NowPlaying client:idle user={profile.statsFmUser} />
+</Base>
