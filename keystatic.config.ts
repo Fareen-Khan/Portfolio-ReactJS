@@ -3,7 +3,10 @@ import { config, collection, fields } from "@keystatic/core";
 // Local files while developing; commits straight to GitHub in production.
 // GitHub mode commits to the repo's default branch (master) unless you create
 // a branch from the Keystatic UI, so no `branchPrefix` is needed.
-const storage = import.meta.env.PROD
+// Set PUBLIC_KEYSTATIC_STORAGE=github locally to run Keystatic's one-time GitHub
+// App setup, which writes the app's keys to .env (see README "Admin").
+const storage =
+  import.meta.env.PROD || import.meta.env.PUBLIC_KEYSTATIC_STORAGE === "github"
   ? ({ kind: "github", repo: "Fareen-Khan/Portfolio-ReactJS" } as const)
   : ({ kind: "local" } as const);
 
