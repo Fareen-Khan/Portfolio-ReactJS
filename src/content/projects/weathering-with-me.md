@@ -5,5 +5,5 @@ url: "https://github.com/Fareen-Khan/WeatheringWithMe"
 image: "https://i.imgur.com/5PGypuA.jpeg"
 tech: ["TypeScript", "React Native", "Expo"]
 date: "2025-06-02"
-caseStudy: false
+caseStudy: true
 ---

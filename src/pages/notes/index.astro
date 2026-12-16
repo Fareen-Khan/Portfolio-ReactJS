@@ -1,0 +1,37 @@
+---
+import { getCollection } from "astro:content";
+import Base from "@/layouts/Base.astro";
+import SiteHeader from "@/components/SiteHeader.astro";
+import SiteFooter from "@/components/SiteFooter.astro";
+
+const notes = (await getCollection("notes", ({ data }) => import.meta.env.DEV || !data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+---
+
+<Base title="Liner notes" description="Case studies on the work and projects behind the tracklist.">
+  <div class="mx-auto max-w-[1040px] px-6">
+    <SiteHeader />
+    <main class="pb-20 pt-6 md:pt-10">
+      <a href="/" class="font-mono text-xs text-soft hover:text-ink">← all tracks</a>
+      <div class="mb-6 mt-8 flex items-baseline justify-between gap-4">
+        <h1 class="font-serif text-4xl font-medium md:text-5xl">Liner notes</h1>
+        <span class="font-mono text-xs text-soft">{notes.length} {notes.length === 1 ? "note" : "notes"}</span>
+      </div>
+      <ol>
+        {notes.map((n, i) => (
+          <li class="border-t border-line transition-colors hover:bg-card">
+            <a href={`/notes/${n.id}`} class="grid gap-x-6 gap-y-1 px-3 py-6 md:grid-cols-[3rem_1fr]">
+              <span class="font-mono text-xs text-soft md:pt-2">{String(i + 1).padStart(2, "0")}</span>
+              <div>
+                <h2 class="font-serif text-xl">{n.data.title}</h2>
+                <p class="mt-1 max-w-2xl text-sm leading-relaxed text-soft">{n.data.summary}</p>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </main>
+    <SiteFooter />
+  </div>
+</Base>

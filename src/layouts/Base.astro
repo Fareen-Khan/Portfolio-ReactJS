@@ -1,17 +1,27 @@
 ---
 import "@/styles/global.css";
 
+import fraunces from "../../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2?url";
+import inter from "../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
+
 interface Props {
+  /** Page name. Subpages render as "Page — Fareen Khan"; omit on the homepage. */
   title?: string;
   description?: string;
   image?: string;
+  type?: "website" | "article";
+  jsonLd?: Record<string, unknown>;
 }
+const siteName = "Fareen Khan";
 const {
-  title = "Fareen Khan",
+  title,
   description = "Portfolio of Fareen Khan, a full-stack and iOS engineer working with React, TypeScript and SwiftUI.",
   image = "/og-image.png",
+  type = "website",
+  jsonLd,
 } = Astro.props;
 
+const fullTitle = title ? `${title} — ${siteName}` : `${siteName} — Full-stack and iOS engineer`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL(image, Astro.site).href;
 ---
@@ -33,14 +43,16 @@ const ogImage = new URL(image, Astro.site).href;
         document.documentElement.setAttribute("data-theme", theme);
       })();
     </script>
-    <title>{title}</title>
+    <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <link rel="preload" as="font" type="font/woff2" href={fraunces} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={inter} crossorigin />
     <link rel="icon" href="/favicon.ico" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content={title} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
@@ -48,9 +60,10 @@ const ogImage = new URL(image, Astro.site).href;
     <meta property="og:image:height" content="630" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
+    <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
+    {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
   <body>
     <slot />

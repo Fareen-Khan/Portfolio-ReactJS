@@ -100,3 +100,151 @@ body {
     animation: spin-record 6s linear infinite;
   }
 }
+
+/* Theme toggle: icon chosen by CSS so it never flips after hydration. */
+.theme-icon-light {
+  display: none;
+}
+html[data-theme="light"] .theme-icon-dark {
+  display: none;
+}
+html[data-theme="light"] .theme-icon-light {
+  display: block;
+}
+
+/* Long-form case study typography. */
+.prose-notes {
+  max-width: 68ch;
+  font-size: 1.0625rem;
+  line-height: 1.75;
+}
+.prose-notes > * + * {
+  margin-top: 1.25em;
+}
+.prose-notes h2,
+.prose-notes h3 {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.prose-notes h2 {
+  margin-top: 2.75em;
+  font-size: 1.75rem;
+}
+.prose-notes h3 {
+  margin-top: 2em;
+  font-size: 1.3rem;
+}
+.prose-notes h2 + *,
+.prose-notes h3 + * {
+  margin-top: 0.75em;
+}
+.prose-notes a {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.prose-notes a:hover {
+  color: var(--accent);
+}
+.prose-notes ul,
+.prose-notes ol {
+  padding-left: 1.4em;
+}
+.prose-notes ul {
+  list-style: disc;
+}
+.prose-notes ol {
+  list-style: decimal;
+}
+.prose-notes li + li {
+  margin-top: 0.4em;
+}
+.prose-notes li::marker {
+  color: var(--soft);
+}
+.prose-notes blockquote {
+  border-left: 3px solid var(--accent);
+  padding-left: 1.25em;
+  font-family: var(--font-serif);
+  font-style: italic;
+  color: var(--soft);
+}
+.prose-notes code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 0.25rem;
+  padding: 0.1em 0.35em;
+}
+.prose-notes pre {
+  overflow-x: auto;
+  padding: 1em 1.25em;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--card);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.prose-notes pre code {
+  border: 0;
+  padding: 0;
+  background: none;
+}
+.prose-notes img {
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  max-width: 100%;
+  height: auto;
+}
+.prose-notes figcaption {
+  margin-top: 0.5em;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--soft);
+}
+.prose-notes hr {
+  border-color: var(--line);
+  margin-block: 2.5em;
+}
+
+/* <MarginNote>: inline on small screens, in the right margin on lg+. */
+.margin-note {
+  font-family: var(--font-hand);
+  font-size: 1.2rem;
+  line-height: 1.3;
+  color: var(--accent);
+  padding-left: 0.75em;
+  border-left: 2px solid var(--accent);
+}
+@media (min-width: 1024px) {
+  .margin-note {
+    float: right;
+    clear: right;
+    width: 13rem;
+    margin-right: -15rem;
+    font-size: 1.4rem;
+  }
+}
+
+/* <Todo>: dev-only prompt for the owner. */
+.todo-box {
+  border: 2px dashed var(--accent);
+  border-radius: 0.75rem;
+  padding: 0.75rem 1rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.todo-label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}

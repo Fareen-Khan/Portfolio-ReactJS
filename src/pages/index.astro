@@ -5,10 +5,22 @@ import Hero from "@/components/Hero.astro";
 import WorkList from "@/components/WorkList.astro";
 import ProjectGrid from "@/components/ProjectGrid.astro";
 import SiteFooter from "@/components/SiteFooter.astro";
+import { getCollection } from "astro:content";
 import { profile } from "@/data/profile";
+
+const current = (await getCollection("work")).find((w) => !w.data.endDate);
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: profile.name,
+  jobTitle: profile.title,
+  url: Astro.site?.href,
+  sameAs: profile.socials.map((s) => s.href),
+  ...(current && { worksFor: { "@type": "Organization", name: current.data.company.trim() } }),
+};
 ---
 
-<Base title={`${profile.name} — ${profile.title}`}>
+<Base jsonLd={jsonLd}>
   <div class="mx-auto max-w-[1040px] px-6">
     <SiteHeader />
     <main>

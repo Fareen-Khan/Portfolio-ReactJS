@@ -1,0 +1,84 @@
+---
+import type { GetStaticPaths } from "astro";
+import { getCollection, getEntry, render } from "astro:content";
+import Base from "@/layouts/Base.astro";
+import SiteHeader from "@/components/SiteHeader.astro";
+import SiteFooter from "@/components/SiteFooter.astro";
+import Pill from "@/components/Pill.astro";
+import MarginNote from "@/components/MarginNote.astro";
+import Todo from "@/components/Todo.astro";
+import { profile } from "@/data/profile";
+import { formatMonthYear } from "@/lib/format";
+
+export const getStaticPaths = (async () => {
+  const notes = (await getCollection("notes", ({ data }) => import.meta.env.DEV || !data.draft)).sort(
+    (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+  );
+  return notes.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, other: notes.length > 1 ? notes[(i + 1) % notes.length] : undefined },
+  }));
+}) satisfies GetStaticPaths;
+
+const { entry, other } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+
+const work = data.work ? await getEntry(data.work) : undefined;
+const project = data.project ? await getEntry(data.project) : undefined;
+const when = work
+  ? `${formatMonthYear(work.data.startDate)} — ${work.data.endDate ? formatMonthYear(work.data.endDate) : "now"}`
+  : String((project?.data.date ?? data.date).getUTCFullYear());
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: data.title,
+  description: data.summary,
+  datePublished: data.date.toISOString(),
+  author: { "@type": "Person", name: profile.name, url: Astro.site?.href },
+};
+---
+
+<Base title={data.title} description={data.summary} type="article" jsonLd={jsonLd}>
+  <div class="mx-auto max-w-[1040px] px-6">
+    <SiteHeader />
+    <main class="pb-20 pt-6 md:pt-10">
+      <a href="/" class="font-mono text-xs text-soft hover:text-ink">← all tracks</a>
+      <article class="mt-8">
+        <header class="max-w-[68ch]">
+          <p class="font-mono text-xs uppercase tracking-widest text-accent">liner notes</p>
+          <h1 class="mt-3 font-serif text-4xl font-medium leading-tight tracking-tight md:text-5xl">{data.title}</h1>
+          <p class="mt-4 font-serif text-xl italic text-soft">{data.summary}</p>
+          <dl class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-line py-3 font-mono text-xs text-soft">
+            {data.role && <div class="flex gap-2"><dt class="sr-only">Role</dt><dd>{data.role}</dd></div>}
+            <div class="flex gap-2"><dt class="sr-only">When</dt><dd>{when}</dd></div>
+            {data.links.map((l) => (
+              <div>
+                <dt class="sr-only">Link</dt>
+                <dd><a href={l.href} target="_blank" rel="noopener noreferrer" class="underline decoration-accent underline-offset-4 hover:text-ink">{l.label} ↗</a></dd>
+              </div>
+            ))}
+          </dl>
+          {data.stack.length > 0 && (
+            <ul class="mt-4 flex flex-wrap gap-2">
+              {data.stack.map((t) => <Pill label={t} />)}
+            </ul>
+          )}
+        </header>
+        <div class="prose-notes mt-10">
+          <Content components={{ MarginNote, Todo }} />
+        </div>
+      </article>
+      {other && (
+        <nav class="mt-16 max-w-[68ch] border-t border-line pt-6" aria-label="More liner notes">
+          <a href={`/notes/${other.id}`} class="group block">
+            <span class="font-mono text-xs text-soft">next track →</span>
+            <span class="mt-1 block font-serif text-xl group-hover:text-accent">{other.data.title}</span>
+          </a>
+        </nav>
+      )}
+    </main>
+    <SiteFooter />
+  </div>
+</Base>

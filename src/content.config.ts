@@ -1,4 +1,4 @@
-import { defineCollection, z } from "astro:content";
+import { defineCollection, reference, z } from "astro:content";
 import { glob } from "astro/loaders";
 
 const work = defineCollection({
@@ -26,15 +26,20 @@ const projects = defineCollection({
   }),
 });
 
-// Case studies (MDX), filled in during a later phase.
+// Case studies ("liner notes"), written in MDX.
 const notes = defineCollection({
   loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/notes" }),
   schema: z.object({
     title: z.string(),
     summary: z.string(),
-    project: z.string().optional(),
     date: z.coerce.date(),
     draft: z.boolean().default(false),
+    project: reference("projects").optional(),
+    work: reference("work").optional(),
+    role: z.string().optional(),
+    stack: z.array(z.string()).default([]),
+    links: z.array(z.object({ label: z.string(), href: z.string() })).default([]),
+    cover: z.string().optional(),
   }),
 });
 

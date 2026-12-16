@@ -20,6 +20,15 @@ Node note: this uses Astro 5 because local Node is 20. Upgrade Node to move to A
 - `src/content/projects/*.md` – one file per project. Frontmatter: `title`, `summary`, `date`, `tech`, optional `url`, `image`, `cover`, `caseStudy`.
 - A résumé link appears automatically if a `public/*resume*.pdf` file exists.
 
+## Writing a case study
+
+1. Create `src/content/notes/<slug>.mdx`. The slug becomes the URL: `/notes/<slug>`.
+2. Frontmatter: `title`, `summary`, `date`, optional `draft` (default `false`; drafts only show in dev), `project` (a slug from `src/content/projects`), `work` (a slug from `src/content/work`), `role`, `stack`, `links` (`- label` / `href`) and `cover`.
+3. Write the body in Markdown. Two components are available without imports:
+   - `<MarginNote>short aside</MarginNote>` renders a handwritten note in the right margin on large screens, inline on mobile.
+   - `<Todo>what to fill in</Todo>` renders a dashed "to fill in" box in `npm run dev` only. It renders nothing in production builds, so you can leave prompts in while drafting. Search for `<Todo>` before publishing.
+4. For a project, set `caseStudy: true` in its Markdown so its card shows "Liner notes →". A work entry links to its note automatically when the note sets `work`.
+
 ## Structure
 
 ```
