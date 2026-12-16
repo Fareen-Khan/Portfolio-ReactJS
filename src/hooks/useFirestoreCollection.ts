@@ -5,7 +5,7 @@ import {
   orderBy,
   query,
   type FirestoreDataConverter,
-} from "firebase/firestore";
+} from "firebase/firestore/lite";
 import { db } from "@/lib/firebase";
 
 type State<T> = { data: T[]; loading: boolean; error: Error | null };

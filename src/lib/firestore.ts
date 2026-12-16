@@ -3,7 +3,7 @@ import type {
   FirestoreDataConverter,
   QueryDocumentSnapshot,
   Timestamp,
-} from "firebase/firestore";
+} from "firebase/firestore/lite";
 import type { Job, Project } from "./types";
 
 // The site only reads from Firestore, so writing is intentionally unsupported.
